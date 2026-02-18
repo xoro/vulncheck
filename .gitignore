@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026, Timo Pallach (timo@pallach.de)
+#
+# .gitignore for vulncheck
+#
+# Ignores build artefacts produced by compiling main.c.
+
+# Compiled binary (output of make / bin/build.sh).
+vulncheck
+
+# Object files (not currently produced, but just in case).
+*.o
+
+# macOS debug symbol bundles (produced by cc -g on macOS).
+*.dSYM/
