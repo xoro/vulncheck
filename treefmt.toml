@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026, Timo Pallach (timo@pallach.de)
+
+# Use .git/config to find the tree root automatically
+tree-root-file = ".git/config"
+
+# Exclude files that should not be formatted
+# Only includes file types that actually exist in the project and have no formatter
+# This allows treefmt to warn about new unhandled file types
+excludes = [
+  # Specific files with no formatter
+  "LICENSE",
+  "Makefile",
+  # File types with no formatter
+  "*.gitignore", # Git ignore files (no formatter needed)
+  "*.out",       # Compiled binaries (build artefacts)
+  "*.txt",       # Plain text files (runtime sample data in docs/)
+]
+
+[formatter.clang-format]
+command = "clang-format"
+includes = ["*.c"]
+options = ["-i"]
+
+[formatter.shfmt]
+command = "shfmt"
+includes = ["*.sh"]
+options = ["--write", "--diff", "--posix", "--indent", "4"]
+
+[formatter.taplo]
+command = "taplo"
+includes = ["*.toml"]
+options = ["fmt"]
+
+[formatter.prettier-markdown]
+command = "prettier"
+includes = ["*.md"]
+options = ["--write", "--parser", "markdown"]

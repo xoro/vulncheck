@@ -21,7 +21,7 @@
 #   make test-79               # run tests for CWE-79
 #   make clean                 # remove all binaries
 
-.PHONY: all clean
+.PHONY: all clean test
 
 all:
 	./bin/build.sh all
@@ -31,6 +31,9 @@ build-%:
 
 run-%:
 	./bin/run.sh $*
+
+test: all
+	@echo "Usage: make test-<id>  (e.g. make test-78)"
 
 test-%:
 	./bin/check.sh $*

@@ -24,42 +24,50 @@
 
 set -e
 
+# shellcheck source=/dev/null
 . "$(dirname "$0")/lib.sh"
 VERBOSE=""
 
 show_help() {
-	printf "Usage: %s <id> [-v|--verbose] [-h|--help]\n" "$0"
-	printf "  <id>         CWE ID (e.g. 78 or 0078)\n"
-	printf "  -v           Enable verbose request logging\n"
-	printf "  -h           Show this help message\n"
+    printf "Usage: %s <id> [-v|--verbose] [-h|--help]\n" "$0"
+    printf "  <id>         CWE ID (e.g. 78 or 0078)\n"
+    printf "  -v           Enable verbose request logging\n"
+    printf "  -h           Show this help message\n"
 }
 
 CHECK=""
 
 for arg in "$@"; do
-	case "$arg" in
-		-h|--help) show_help; exit 0 ;;
-		-v|--verbose) VERBOSE="--verbose" ;;
-		*[0-9]*) CHECK="$(normalize_id "$arg")" ;;
-		*) printf "Unknown option: %s\n" "$arg"; show_help; exit 1 ;;
-	esac
+    case "$arg" in
+    -h | --help)
+        show_help
+        exit 0
+        ;;
+    -v | --verbose) VERBOSE="--verbose" ;;
+    *[0-9]*) CHECK="$(normalize_id "$arg")" ;;
+    *)
+        printf "Unknown option: %s\n" "$arg"
+        show_help
+        exit 1
+        ;;
+    esac
 done
 
 if [ -z "$CHECK" ]; then
-	show_help
-	exit 1
+    show_help
+    exit 1
 fi
 
 DIR="$ROOT/cwe/$CHECK"
 
 if [ ! -d "$DIR" ]; then
-	printf "Error: directory '%s' does not exist\n" "$DIR" >&2
-	exit 1
+    printf "Error: directory '%s' does not exist\n" "$DIR" >&2
+    exit 1
 fi
 
 # Auto-build if the binary is missing.
 if [ ! -f "$DIR/a.out" ]; then
-	"$ROOT/bin/build.sh" "$CHECK"
+    "$ROOT/bin/build.sh" "$CHECK"
 fi
 
 # Replace this shell with the server process.

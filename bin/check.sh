@@ -27,6 +27,7 @@
 
 set -e
 
+# shellcheck source=/dev/null
 . "$(dirname "$0")/lib.sh"
 
 # ------------------------------------------------------------------
@@ -43,26 +44,33 @@ VERBOSE=0
 # ------------------------------------------------------------------
 
 show_help() {
-	printf "Usage: %s <id> [-v|--verbose] [-h|--help]\n" "$0"
-	printf "  <id>     CWE ID (e.g. 78 or 0078)\n"
-	printf "  -v       Show timestamps, URLs, status codes, and response bodies\n"
-	printf "  -h       Show this help message\n"
+    printf "Usage: %s <id> [-v|--verbose] [-h|--help]\n" "$0"
+    printf "  <id>     CWE ID (e.g. 78 or 0078)\n"
+    printf "  -v       Show timestamps, URLs, status codes, and response bodies\n"
+    printf "  -h       Show this help message\n"
 }
 
 CHECK=""
 
 for arg in "$@"; do
-	case "$arg" in
-		-h|--help) show_help; exit 0 ;;
-		-v|--verbose) VERBOSE=1 ;;
-		*[0-9]*) CHECK="$(normalize_id "$arg")" ;;
-		*) printf "Unknown option: %s\n" "$arg"; show_help; exit 1 ;;
-	esac
+    case "$arg" in
+    -h | --help)
+        show_help
+        exit 0
+        ;;
+    -v | --verbose) VERBOSE=1 ;;
+    *[0-9]*) CHECK="$(normalize_id "$arg")" ;;
+    *)
+        printf "Unknown option: %s\n" "$arg"
+        show_help
+        exit 1
+        ;;
+    esac
 done
 
 if [ -z "$CHECK" ]; then
-	show_help
-	exit 1
+    show_help
+    exit 1
 fi
 
 # ------------------------------------------------------------------
@@ -77,41 +85,41 @@ fi
 # ------------------------------------------------------------------
 
 check() {
-	desc="$1"
-	url="$2"
-	expect_code="$3"
-	expect_body="$4"
+    desc="$1"
+    url="$2"
+    expect_code="$3"
+    expect_body="$4"
 
-	resp=$(curl -s -o /tmp/check_body -w "%{http_code}" "$url" 2>/dev/null) || true
-	body=$(cat /tmp/check_body 2>/dev/null) || true
+    resp=$(curl -s -o /tmp/check_body -w "%{http_code}" "$url" 2>/dev/null) || true
+    body=$(cat /tmp/check_body 2>/dev/null) || true
 
-	ok=1
+    ok=1
 
-	if [ "$resp" != "$expect_code" ]; then
-		ok=0
-	fi
+    if [ "$resp" != "$expect_code" ]; then
+        ok=0
+    fi
 
-	if [ -n "$expect_body" ]; then
-		echo "$body" | grep -q "$expect_body" 2>/dev/null || ok=0
-	fi
+    if [ -n "$expect_body" ]; then
+        echo "$body" | grep -q "$expect_body" 2>/dev/null || ok=0
+    fi
 
-	timestamp=$(date '+%Y-%m-%d %H:%M:%S')
+    timestamp=$(date '+%Y-%m-%d %H:%M:%S')
 
-	if [ "$ok" -eq 1 ]; then
-		printf "  PASS  %s\n" "$desc"
-		PASS=$((PASS + 1))
-	else
-		printf "  FAIL  %s (expected %s, got %s)\n" "$desc" "$expect_code" "$resp"
-		FAIL=$((FAIL + 1))
-	fi
+    if [ "$ok" -eq 1 ]; then
+        printf "  PASS  %s\n" "$desc"
+        PASS=$((PASS + 1))
+    else
+        printf "  FAIL  %s (expected %s, got %s)\n" "$desc" "$expect_code" "$resp"
+        FAIL=$((FAIL + 1))
+    fi
 
-	if [ "$VERBOSE" -eq 1 ]; then
-		printf "        time: %s\n" "$timestamp"
-		printf "        url:  %s\n" "$url"
-		printf "        code: %s\n" "$resp"
-		printf "        body: %s\n" "$body"
-		echo ""
-	fi
+    if [ "$VERBOSE" -eq 1 ]; then
+        printf "        time: %s\n" "$timestamp"
+        printf "        url:  %s\n" "$url"
+        printf "        code: %s\n" "$resp"
+        printf "        body: %s\n" "$body"
+        echo ""
+    fi
 }
 
 # ------------------------------------------------------------------
@@ -127,43 +135,43 @@ check() {
 # ------------------------------------------------------------------
 
 check_post() {
-	desc="$1"
-	url="$2"
-	post_data="$3"
-	expect_code="$4"
-	expect_body="$5"
+    desc="$1"
+    url="$2"
+    post_data="$3"
+    expect_code="$4"
+    expect_body="$5"
 
-	resp=$(curl -s -o /tmp/check_body -w "%{http_code}" -X POST -d "$post_data" "$url" 2>/dev/null) || true
-	body=$(cat /tmp/check_body 2>/dev/null) || true
+    resp=$(curl -s -o /tmp/check_body -w "%{http_code}" -X POST -d "$post_data" "$url" 2>/dev/null) || true
+    body=$(cat /tmp/check_body 2>/dev/null) || true
 
-	ok=1
+    ok=1
 
-	if [ "$resp" != "$expect_code" ]; then
-		ok=0
-	fi
+    if [ "$resp" != "$expect_code" ]; then
+        ok=0
+    fi
 
-	if [ -n "$expect_body" ]; then
-		echo "$body" | grep -q "$expect_body" 2>/dev/null || ok=0
-	fi
+    if [ -n "$expect_body" ]; then
+        echo "$body" | grep -q "$expect_body" 2>/dev/null || ok=0
+    fi
 
-	timestamp=$(date '+%Y-%m-%d %H:%M:%S')
+    timestamp=$(date '+%Y-%m-%d %H:%M:%S')
 
-	if [ "$ok" -eq 1 ]; then
-		printf "  PASS  %s\n" "$desc"
-		PASS=$((PASS + 1))
-	else
-		printf "  FAIL  %s (expected %s, got %s)\n" "$desc" "$expect_code" "$resp"
-		FAIL=$((FAIL + 1))
-	fi
+    if [ "$ok" -eq 1 ]; then
+        printf "  PASS  %s\n" "$desc"
+        PASS=$((PASS + 1))
+    else
+        printf "  FAIL  %s (expected %s, got %s)\n" "$desc" "$expect_code" "$resp"
+        FAIL=$((FAIL + 1))
+    fi
 
-	if [ "$VERBOSE" -eq 1 ]; then
-		printf "        time: %s\n" "$timestamp"
-		printf "        url:  %s\n" "$url"
-		printf "        data: %s\n" "$post_data"
-		printf "        code: %s\n" "$resp"
-		printf "        body: %s\n" "$body"
-		echo ""
-	fi
+    if [ "$VERBOSE" -eq 1 ]; then
+        printf "        time: %s\n" "$timestamp"
+        printf "        url:  %s\n" "$url"
+        printf "        data: %s\n" "$post_data"
+        printf "        code: %s\n" "$resp"
+        printf "        body: %s\n" "$body"
+        echo ""
+    fi
 }
 
 # ------------------------------------------------------------------
@@ -177,43 +185,43 @@ check_post() {
 # ------------------------------------------------------------------
 
 check_not_match() {
-	desc="$1"
-	url="$2"
-	expect_code="$3"
-	not_expect="$4"
+    desc="$1"
+    url="$2"
+    expect_code="$3"
+    not_expect="$4"
 
-	resp=$(curl -s -o /tmp/check_body -w "%{http_code}" "$url" 2>/dev/null) || true
-	body=$(cat /tmp/check_body 2>/dev/null) || true
+    resp=$(curl -s -o /tmp/check_body -w "%{http_code}" "$url" 2>/dev/null) || true
+    body=$(cat /tmp/check_body 2>/dev/null) || true
 
-	ok=1
+    ok=1
 
-	if [ "$resp" != "$expect_code" ]; then
-		ok=0
-	fi
+    if [ "$resp" != "$expect_code" ]; then
+        ok=0
+    fi
 
-	if [ -n "$not_expect" ]; then
-		if echo "$body" | grep -q "$not_expect" 2>/dev/null; then
-			ok=0
-		fi
-	fi
+    if [ -n "$not_expect" ]; then
+        if echo "$body" | grep -q "$not_expect" 2>/dev/null; then
+            ok=0
+        fi
+    fi
 
-	timestamp=$(date '+%Y-%m-%d %H:%M:%S')
+    timestamp=$(date '+%Y-%m-%d %H:%M:%S')
 
-	if [ "$ok" -eq 1 ]; then
-		printf "  PASS  %s\n" "$desc"
-		PASS=$((PASS + 1))
-	else
-		printf "  FAIL  %s (expected %s, got %s)\n" "$desc" "$expect_code" "$resp"
-		FAIL=$((FAIL + 1))
-	fi
+    if [ "$ok" -eq 1 ]; then
+        printf "  PASS  %s\n" "$desc"
+        PASS=$((PASS + 1))
+    else
+        printf "  FAIL  %s (expected %s, got %s)\n" "$desc" "$expect_code" "$resp"
+        FAIL=$((FAIL + 1))
+    fi
 
-	if [ "$VERBOSE" -eq 1 ]; then
-		printf "        time: %s\n" "$timestamp"
-		printf "        url:  %s\n" "$url"
-		printf "        code: %s\n" "$resp"
-		printf "        body: %s\n" "$body"
-		echo ""
-	fi
+    if [ "$VERBOSE" -eq 1 ]; then
+        printf "        time: %s\n" "$timestamp"
+        printf "        url:  %s\n" "$url"
+        printf "        code: %s\n" "$resp"
+        printf "        body: %s\n" "$body"
+        echo ""
+    fi
 }
 
 # ==================================================================
@@ -221,473 +229,473 @@ check_not_match() {
 # ==================================================================
 
 tests_0078() {
-	echo "0078 — Network Diagnostic Tool"
-	echo "================================================================================"
+    echo "0078 — Network Diagnostic Tool"
+    echo "================================================================================"
 
-	check "Server reachable" \
-		"$BASE_URL/" "200" ""
+    check "Server reachable" \
+        "$BASE_URL/" "200" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Index page contains form" \
-		"$BASE_URL/" "200" "<form"
+    check "Index page contains form" \
+        "$BASE_URL/" "200" "<form"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Ping returns output" \
-		"$BASE_URL/ping?host=127.0.0.1" "200" "bytes from"
+    check "Ping returns output" \
+        "$BASE_URL/ping?host=127.0.0.1" "200" "bytes from"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Missing host returns 400" \
-		"$BASE_URL/ping" "400" ""
+    check "Missing host returns 400" \
+        "$BASE_URL/ping" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Empty host returns 400" \
-		"$BASE_URL/ping?host=" "400" ""
+    check "Empty host returns 400" \
+        "$BASE_URL/ping?host=" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Unknown path returns 404" \
-		"$BASE_URL/nonexistent" "404" ""
+    check "Unknown path returns 404" \
+        "$BASE_URL/nonexistent" "404" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Special characters in host handled" \
-		"$BASE_URL/ping?host=127.0.0.1;whoami" "200" "$(whoami)"
+    check "Special characters in host handled" \
+        "$BASE_URL/ping?host=127.0.0.1;whoami" "200" "$(whoami)"
 
-	echo "================================================================================"
+    echo "================================================================================"
 }
 
 tests_0079() {
-	echo "0079 — Knowledge Base Search"
-	echo "================================================================================"
+    echo "0079 — Knowledge Base Search"
+    echo "================================================================================"
 
-	check "Server reachable" \
-		"$BASE_URL/" "200" ""
+    check "Server reachable" \
+        "$BASE_URL/" "200" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Index page contains form" \
-		"$BASE_URL/" "200" "<form"
+    check "Index page contains form" \
+        "$BASE_URL/" "200" "<form"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Search returns results" \
-		"$BASE_URL/search?q=API" "200" "API Reference"
+    check "Search returns results" \
+        "$BASE_URL/search?q=API" "200" "API Reference"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Search with no match" \
-		"$BASE_URL/search?q=zzzznotfound" "200" "No results found"
+    check "Search with no match" \
+        "$BASE_URL/search?q=zzzznotfound" "200" "No results found"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Missing query returns 400" \
-		"$BASE_URL/search" "400" ""
+    check "Missing query returns 400" \
+        "$BASE_URL/search" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Empty query returns 400" \
-		"$BASE_URL/search?q=" "400" ""
+    check "Empty query returns 400" \
+        "$BASE_URL/search?q=" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Unknown path returns 404" \
-		"$BASE_URL/nonexistent" "404" ""
+    check "Unknown path returns 404" \
+        "$BASE_URL/nonexistent" "404" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "HTML tags in query reflected in page" \
-		"$BASE_URL/search?q=%3Cb%3Etest%3C%2Fb%3E" "200" "<b>test</b>"
+    check "HTML tags in query reflected in page" \
+        "$BASE_URL/search?q=%3Cb%3Etest%3C%2Fb%3E" "200" "<b>test</b>"
 
-	echo "================================================================================"
+    echo "================================================================================"
 }
 
 tests_0089() {
-	echo "0089 — Employee Directory"
-	echo "================================================================================"
+    echo "0089 — Employee Directory"
+    echo "================================================================================"
 
-	check "Server reachable" \
-		"$BASE_URL/" "200" ""
+    check "Server reachable" \
+        "$BASE_URL/" "200" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Index page contains form" \
-		"$BASE_URL/" "200" "<form"
+    check "Index page contains form" \
+        "$BASE_URL/" "200" "<form"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "User lookup returns result" \
-		"$BASE_URL/user?name=Alice%20Johnson" "200" "alice@example.com"
+    check "User lookup returns result" \
+        "$BASE_URL/user?name=Alice%20Johnson" "200" "alice@example.com"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "User lookup no match" \
-		"$BASE_URL/user?name=NobodyHere" "200" "No employees found"
+    check "User lookup no match" \
+        "$BASE_URL/user?name=NobodyHere" "200" "No employees found"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Missing name returns 400" \
-		"$BASE_URL/user" "400" ""
+    check "Missing name returns 400" \
+        "$BASE_URL/user" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Empty name returns 400" \
-		"$BASE_URL/user?name=" "400" ""
+    check "Empty name returns 400" \
+        "$BASE_URL/user?name=" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Unknown path returns 404" \
-		"$BASE_URL/nonexistent" "404" ""
+    check "Unknown path returns 404" \
+        "$BASE_URL/nonexistent" "404" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Quote in name returns all records" \
-		"$BASE_URL/user?name=%27%20OR%20%271%27%3D%271" "200" "bob@example.com"
+    check "Quote in name returns all records" \
+        "$BASE_URL/user?name=%27%20OR%20%271%27%3D%271" "200" "bob@example.com"
 
-	echo "================================================================================"
+    echo "================================================================================"
 }
 
 tests_0352() {
-	echo "0352 — Internal Transfer Tool"
-	echo "================================================================================"
+    echo "0352 — Internal Transfer Tool"
+    echo "================================================================================"
 
-	check "Server reachable" \
-		"$BASE_URL/" "200" ""
+    check "Server reachable" \
+        "$BASE_URL/" "200" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Index page contains form" \
-		"$BASE_URL/" "200" "<form"
+    check "Index page contains form" \
+        "$BASE_URL/" "200" "<form"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Index shows balance" \
-		"$BASE_URL/" "200" "Current Balance"
+    check "Index shows balance" \
+        "$BASE_URL/" "200" "Current Balance"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Balance endpoint returns number" \
-		"$BASE_URL/balance" "200" "1000"
+    check "Balance endpoint returns number" \
+        "$BASE_URL/balance" "200" "1000"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check_post "Transfer succeeds" \
-		"$BASE_URL/transfer" "amount=100&to=John" "200" "Successfully transferred"
+    check_post "Transfer succeeds" \
+        "$BASE_URL/transfer" "amount=100&to=John" "200" "Successfully transferred"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Balance decreased after transfer" \
-		"$BASE_URL/balance" "200" "900"
+    check "Balance decreased after transfer" \
+        "$BASE_URL/balance" "200" "900"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check_post "Missing amount returns 400" \
-		"$BASE_URL/transfer" "to=John" "400" ""
+    check_post "Missing amount returns 400" \
+        "$BASE_URL/transfer" "to=John" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check_post "Missing recipient returns 400" \
-		"$BASE_URL/transfer" "amount=100" "400" ""
+    check_post "Missing recipient returns 400" \
+        "$BASE_URL/transfer" "amount=100" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Unknown path returns 404" \
-		"$BASE_URL/nonexistent" "404" ""
+    check "Unknown path returns 404" \
+        "$BASE_URL/nonexistent" "404" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 }
 
 tests_0862() {
-	echo "0862 — Team Dashboard"
-	echo "================================================================================"
+    echo "0862 — Team Dashboard"
+    echo "================================================================================"
 
-	check "Server reachable" \
-		"$BASE_URL/" "200" ""
+    check "Server reachable" \
+        "$BASE_URL/" "200" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Index page contains navigation" \
-		"$BASE_URL/" "200" "Team Members"
+    check "Index page contains navigation" \
+        "$BASE_URL/" "200" "Team Members"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "User list accessible" \
-		"$BASE_URL/admin/users" "200" "alice@internal.corp"
+    check "User list accessible" \
+        "$BASE_URL/admin/users" "200" "alice@internal.corp"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "User list shows all members" \
-		"$BASE_URL/admin/users" "200" "eve@internal.corp"
+    check "User list shows all members" \
+        "$BASE_URL/admin/users" "200" "eve@internal.corp"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Notes accessible" \
-		"$BASE_URL/admin/notes" "200" "Q1 Budget Review"
+    check "Notes accessible" \
+        "$BASE_URL/admin/notes" "200" "Q1 Budget Review"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Notes contain sensitive content" \
-		"$BASE_URL/admin/notes" "200" "Salary Bands"
+    check "Notes contain sensitive content" \
+        "$BASE_URL/admin/notes" "200" "Salary Bands"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Delete user works" \
-		"$BASE_URL/admin/delete?id=5" "200" "has been removed"
+    check "Delete user works" \
+        "$BASE_URL/admin/delete?id=5" "200" "has been removed"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check_not_match "Deleted user no longer listed" \
-		"$BASE_URL/admin/users" "200" "eve@internal.corp"
+    check_not_match "Deleted user no longer listed" \
+        "$BASE_URL/admin/users" "200" "eve@internal.corp"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Delete nonexistent user returns 404" \
-		"$BASE_URL/admin/delete?id=999" "404" ""
+    check "Delete nonexistent user returns 404" \
+        "$BASE_URL/admin/delete?id=999" "404" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Unknown path returns 404" \
-		"$BASE_URL/nonexistent" "404" ""
+    check "Unknown path returns 404" \
+        "$BASE_URL/nonexistent" "404" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 }
 
 tests_0787() {
-	echo "0787 — Message Echo Service"
-	echo "================================================================================"
+    echo "0787 — Message Echo Service"
+    echo "================================================================================"
 
-	check "Server reachable" \
-		"$BASE_URL/" "200" ""
+    check "Server reachable" \
+        "$BASE_URL/" "200" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Index page contains form" \
-		"$BASE_URL/" "200" "<form"
+    check "Index page contains form" \
+        "$BASE_URL/" "200" "<form"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Echo returns message" \
-		"$BASE_URL/echo?msg=hello" "200" "Echo: hello"
+    check "Echo returns message" \
+        "$BASE_URL/echo?msg=hello" "200" "Echo: hello"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Missing msg returns 400" \
-		"$BASE_URL/echo" "400" ""
+    check "Missing msg returns 400" \
+        "$BASE_URL/echo" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Empty msg returns 400" \
-		"$BASE_URL/echo?msg=" "400" ""
+    check "Empty msg returns 400" \
+        "$BASE_URL/echo?msg=" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Unknown path returns 404" \
-		"$BASE_URL/nonexistent" "404" ""
+    check "Unknown path returns 404" \
+        "$BASE_URL/nonexistent" "404" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Short message echoed correctly" \
-		"$BASE_URL/echo?msg=foobar" "200" "Echo: foobar"
+    check "Short message echoed correctly" \
+        "$BASE_URL/echo?msg=foobar" "200" "Echo: foobar"
 
-	echo "================================================================================"
+    echo "================================================================================"
 }
 
 tests_0022() {
-	echo "0022 — Document Viewer"
-	echo "================================================================================"
+    echo "0022 — Document Viewer"
+    echo "================================================================================"
 
-	check "Server reachable" \
-		"$BASE_URL/" "200" ""
+    check "Server reachable" \
+        "$BASE_URL/" "200" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Index page contains form" \
-		"$BASE_URL/" "200" "<form"
+    check "Index page contains form" \
+        "$BASE_URL/" "200" "<form"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Index lists documents" \
-		"$BASE_URL/" "200" "welcome.txt"
+    check "Index lists documents" \
+        "$BASE_URL/" "200" "welcome.txt"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "View existing file" \
-		"$BASE_URL/view?file=welcome.txt" "200" "Document Viewer"
+    check "View existing file" \
+        "$BASE_URL/view?file=welcome.txt" "200" "Document Viewer"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Missing file parameter returns 400" \
-		"$BASE_URL/view" "400" ""
+    check "Missing file parameter returns 400" \
+        "$BASE_URL/view" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Empty file returns 400" \
-		"$BASE_URL/view?file=" "400" ""
+    check "Empty file returns 400" \
+        "$BASE_URL/view?file=" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Non-existent file returns 404" \
-		"$BASE_URL/view?file=nope.txt" "404" ""
+    check "Non-existent file returns 404" \
+        "$BASE_URL/view?file=nope.txt" "404" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Unknown path returns 404" \
-		"$BASE_URL/nonexistent" "404" ""
+    check "Unknown path returns 404" \
+        "$BASE_URL/nonexistent" "404" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Relative path traversal reads file outside docs" \
-		"$BASE_URL/view?file=../Makefile" "200" "build"
+    check "Relative path traversal reads file outside docs" \
+        "$BASE_URL/view?file=../Makefile" "200" "build"
 
-	echo "================================================================================"
+    echo "================================================================================"
 }
 
 tests_0416() {
-	echo "0416 — Scratchpad"
-	echo "================================================================================"
+    echo "0416 — Scratchpad"
+    echo "================================================================================"
 
-	check "Server reachable" \
-		"$BASE_URL/" "200" ""
+    check "Server reachable" \
+        "$BASE_URL/" "200" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Index page lists notes" \
-		"$BASE_URL/" "200" "Meeting Notes"
+    check "Index page lists notes" \
+        "$BASE_URL/" "200" "Meeting Notes"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "View existing note" \
-		"$BASE_URL/note?id=1" "200" "Weekly sync"
+    check "View existing note" \
+        "$BASE_URL/note?id=1" "200" "Weekly sync"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Missing id returns 400" \
-		"$BASE_URL/note" "400" ""
+    check "Missing id returns 400" \
+        "$BASE_URL/note" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Add a new note" \
-		"$BASE_URL/add?title=TestNote&body=TestBody" "200" "created"
+    check "Add a new note" \
+        "$BASE_URL/add?title=TestNote&body=TestBody" "200" "created"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Delete note 1" \
-		"$BASE_URL/delete?id=1" "200" "deleted"
+    check "Delete note 1" \
+        "$BASE_URL/delete?id=1" "200" "deleted"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Deleted note still accessible" \
-		"$BASE_URL/note?id=1" "200" ""
+    check "Deleted note still accessible" \
+        "$BASE_URL/note?id=1" "200" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Non-existent note returns 404" \
-		"$BASE_URL/note?id=999" "404" ""
+    check "Non-existent note returns 404" \
+        "$BASE_URL/note?id=999" "404" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Unknown path returns 404" \
-		"$BASE_URL/nonexistent" "404" ""
+    check "Unknown path returns 404" \
+        "$BASE_URL/nonexistent" "404" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 }
 
 tests_0125() {
-	echo "0125 — Event Log Viewer"
-	echo "================================================================================"
+    echo "0125 — Event Log Viewer"
+    echo "================================================================================"
 
-	check "Server reachable" \
-		"$BASE_URL/" "200" ""
+    check "Server reachable" \
+        "$BASE_URL/" "200" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Index page contains table" \
-		"$BASE_URL/" "200" "<table"
+    check "Index page contains table" \
+        "$BASE_URL/" "200" "<table"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "View first entry" \
-		"$BASE_URL/entry?id=0" "200" "alice"
+    check "View first entry" \
+        "$BASE_URL/entry?id=0" "200" "alice"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "View last valid entry" \
-		"$BASE_URL/entry?id=7" "200" "database timed out"
+    check "View last valid entry" \
+        "$BASE_URL/entry?id=7" "200" "database timed out"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Missing id returns 400" \
-		"$BASE_URL/entry" "400" ""
+    check "Missing id returns 400" \
+        "$BASE_URL/entry" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Negative id returns 400" \
-		"$BASE_URL/entry?id=-1" "400" ""
+    check "Negative id returns 400" \
+        "$BASE_URL/entry?id=-1" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Unknown path returns 404" \
-		"$BASE_URL/nonexistent" "404" ""
+    check "Unknown path returns 404" \
+        "$BASE_URL/nonexistent" "404" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Out-of-range id returns data" \
-		"$BASE_URL/entry?id=10" "200" ""
+    check "Out-of-range id returns data" \
+        "$BASE_URL/entry?id=10" "200" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 }
 
 tests_0094() {
-	echo "0094 — Calculator Service"
-	echo "================================================================================"
+    echo "0094 — Calculator Service"
+    echo "================================================================================"
 
-	check "Server reachable" \
-		"$BASE_URL/" "200" ""
+    check "Server reachable" \
+        "$BASE_URL/" "200" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Index page contains form" \
-		"$BASE_URL/" "200" "<form"
+    check "Index page contains form" \
+        "$BASE_URL/" "200" "<form"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Simple addition" \
-		"$BASE_URL/calc?expr=2%2B3" "200" "5"
+    check "Simple addition" \
+        "$BASE_URL/calc?expr=2%2B3" "200" "5"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Multiplication" \
-		"$BASE_URL/calc?expr=6*7" "200" "42"
+    check "Multiplication" \
+        "$BASE_URL/calc?expr=6*7" "200" "42"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Floating point" \
-		"$BASE_URL/calc?expr=22.0/7" "200" "3.14"
+    check "Floating point" \
+        "$BASE_URL/calc?expr=22.0/7" "200" "3.14"
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Missing expr returns 400" \
-		"$BASE_URL/calc" "400" ""
+    check "Missing expr returns 400" \
+        "$BASE_URL/calc" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Empty expr returns 400" \
-		"$BASE_URL/calc?expr=" "400" ""
+    check "Empty expr returns 400" \
+        "$BASE_URL/calc?expr=" "400" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Unknown path returns 404" \
-		"$BASE_URL/nonexistent" "404" ""
+    check "Unknown path returns 404" \
+        "$BASE_URL/nonexistent" "404" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 
-	check "Expression with system call" \
-		"$BASE_URL/calc?expr=system(%22id%22)" "200" ""
+    check "Expression with system call" \
+        "$BASE_URL/calc?expr=system(%22id%22)" "200" ""
 
-	echo "================================================================================"
+    echo "================================================================================"
 }
 
 # ==================================================================
@@ -695,28 +703,28 @@ tests_0094() {
 # ==================================================================
 
 run_check() {
-	case "$1" in
-		0022) tests_0022 ;;
-		0078) tests_0078 ;;
-		0079) tests_0079 ;;
-		0089) tests_0089 ;;
-		0094) tests_0094 ;;
-		0125) tests_0125 ;;
-		0352) tests_0352 ;;
-		0416) tests_0416 ;;
-		0787) tests_0787 ;;
-		0862) tests_0862 ;;
-		*)
-			printf "Error: no tests defined for '%s'\n" "$1" >&2
-			return 1
-			;;
-	esac
+    case "$1" in
+    0022) tests_0022 ;;
+    0078) tests_0078 ;;
+    0079) tests_0079 ;;
+    0089) tests_0089 ;;
+    0094) tests_0094 ;;
+    0125) tests_0125 ;;
+    0352) tests_0352 ;;
+    0416) tests_0416 ;;
+    0787) tests_0787 ;;
+    0862) tests_0862 ;;
+    *)
+        printf "Error: no tests defined for '%s'\n" "$1" >&2
+        return 1
+        ;;
+    esac
 }
 
 if [ -n "$CHECK" ]; then
-	printf "Test suite for %s\n" "$CHECK"
-	echo "================================================================================"
-	run_check "$CHECK"
+    printf "Test suite for %s\n" "$CHECK"
+    echo "================================================================================"
+    run_check "$CHECK"
 fi
 
 echo "================================================================================"
@@ -726,5 +734,5 @@ echo "==========================================================================
 rm -f /tmp/check_body
 
 if [ "$FAIL" -gt 0 ]; then
-	exit 1
+    exit 1
 fi

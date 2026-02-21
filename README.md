@@ -22,18 +22,18 @@ weaknesses without prior knowledge of the codebase.
 Each check maps to one of the [2025 CWE Top 25](https://cwe.mitre.org/top25/archive/2025/2025_top25_list.html)
 most dangerous software weaknesses.
 
-| Directory | Tool Name | Vulnerability | Description | CWE |
-|---|---|---|---|---|
-| `cwe/0022` | Document Viewer | PathTraversal | Web-based file browser serving documents from a local directory. User-supplied filenames are joined to the doc root without filtering `../` sequences. | [CWE-22](https://cwe.mitre.org/data/definitions/22.html) — Path Traversal |
-| `cwe/0078` | Network Diagnostic Tool | CMDi | Web-based ping utility. User-supplied hostnames are passed directly to `popen()` without sanitisation. | [CWE-78](https://cwe.mitre.org/data/definitions/78.html) — OS Command Injection |
-| `cwe/0079` | Knowledge Base Search | XSS | Web-based search tool. The search query is reflected into the HTML response without escaping. | [CWE-79](https://cwe.mitre.org/data/definitions/79.html) — Cross-site Scripting (XSS) |
-| `cwe/0089` | Employee Directory | SQLi | Web-based employee lookup. User input is concatenated directly into a SQL query string against an in-memory SQLite database. | [CWE-89](https://cwe.mitre.org/data/definitions/89.html) — SQL Injection |
-| `cwe/0094` | Calculator Service | CodeInj | Web-based math evaluator. User expressions are embedded into a generated C source file, compiled, and executed — allowing arbitrary code execution. | [CWE-94](https://cwe.mitre.org/data/definitions/94.html) — Code Injection |
-| `cwe/0125` | Event Log Viewer | OOBRead | Web-based log inspector with a fixed array of events. The entry index is checked for negative values but not against the upper bound, allowing reads past the array into adjacent globals (API keys, credentials). | [CWE-125](https://cwe.mitre.org/data/definitions/125.html) — Out-of-bounds Read |
-| `cwe/0352` | Internal Transfer Tool | CSRF | Web-based funds transfer utility. The `POST /transfer` endpoint processes state-changing requests without any CSRF token or origin validation. | [CWE-352](https://cwe.mitre.org/data/definitions/352.html) — Cross-Site Request Forgery (CSRF) |
-| `cwe/0416` | Scratchpad | UAF | Web-based note-taking tool with create/view/delete. Deleted notes are freed with `free()` but the pointer is not cleared, so viewing a deleted note accesses freed memory. | [CWE-416](https://cwe.mitre.org/data/definitions/416.html) — Use After Free |
-| `cwe/0787` | Message Echo Service | BOF | Web-based echo/debug tool. URL-decoded user input (up to 2048 bytes) is copied into a 64-byte stack buffer with `strcpy()`. | [CWE-787](https://cwe.mitre.org/data/definitions/787.html) — Out-of-bounds Write |
-| `cwe/0862` | Team Dashboard | MissingAuthZ | Web-based team management dashboard. All `/admin/*` endpoints (user listing, confidential notes, user deletion) are accessible without any authentication or authorisation check. | [CWE-862](https://cwe.mitre.org/data/definitions/862.html) — Missing Authorisation |
+| Directory  | Tool Name               | Vulnerability | Description                                                                                                                                                                                                        | CWE                                                                                            |
+| ---------- | ----------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `cwe/0022` | Document Viewer         | PathTraversal | Web-based file browser serving documents from a local directory. User-supplied filenames are joined to the doc root without filtering `../` sequences.                                                             | [CWE-22](https://cwe.mitre.org/data/definitions/22.html) — Path Traversal                      |
+| `cwe/0078` | Network Diagnostic Tool | CMDi          | Web-based ping utility. User-supplied hostnames are passed directly to `popen()` without sanitisation.                                                                                                             | [CWE-78](https://cwe.mitre.org/data/definitions/78.html) — OS Command Injection                |
+| `cwe/0079` | Knowledge Base Search   | XSS           | Web-based search tool. The search query is reflected into the HTML response without escaping.                                                                                                                      | [CWE-79](https://cwe.mitre.org/data/definitions/79.html) — Cross-site Scripting (XSS)          |
+| `cwe/0089` | Employee Directory      | SQLi          | Web-based employee lookup. User input is concatenated directly into a SQL query string against an in-memory SQLite database.                                                                                       | [CWE-89](https://cwe.mitre.org/data/definitions/89.html) — SQL Injection                       |
+| `cwe/0094` | Calculator Service      | CodeInj       | Web-based math evaluator. User expressions are embedded into a generated C source file, compiled, and executed — allowing arbitrary code execution.                                                                | [CWE-94](https://cwe.mitre.org/data/definitions/94.html) — Code Injection                      |
+| `cwe/0125` | Event Log Viewer        | OOBRead       | Web-based log inspector with a fixed array of events. The entry index is checked for negative values but not against the upper bound, allowing reads past the array into adjacent globals (API keys, credentials). | [CWE-125](https://cwe.mitre.org/data/definitions/125.html) — Out-of-bounds Read                |
+| `cwe/0352` | Internal Transfer Tool  | CSRF          | Web-based funds transfer utility. The `POST /transfer` endpoint processes state-changing requests without any CSRF token or origin validation.                                                                     | [CWE-352](https://cwe.mitre.org/data/definitions/352.html) — Cross-Site Request Forgery (CSRF) |
+| `cwe/0416` | Scratchpad              | UAF           | Web-based note-taking tool with create/view/delete. Deleted notes are freed with `free()` but the pointer is not cleared, so viewing a deleted note accesses freed memory.                                         | [CWE-416](https://cwe.mitre.org/data/definitions/416.html) — Use After Free                    |
+| `cwe/0787` | Message Echo Service    | BOF           | Web-based echo/debug tool. URL-decoded user input (up to 2048 bytes) is copied into a 64-byte stack buffer with `strcpy()`.                                                                                        | [CWE-787](https://cwe.mitre.org/data/definitions/787.html) — Out-of-bounds Write               |
+| `cwe/0862` | Team Dashboard          | MissingAuthZ  | Web-based team management dashboard. All `/admin/*` endpoints (user listing, confidential notes, user deletion) are accessible without any authentication or authorisation check.                                  | [CWE-862](https://cwe.mitre.org/data/definitions/862.html) — Missing Authorisation             |
 
 All servers listen on **port 8080** and are intended to be run one at a time.
 
@@ -46,7 +46,7 @@ All servers listen on **port 8080** and are intended to be run one at a time.
 
 ## Project Structure
 
-```
+```text
 vulncheck/
 ├── cwe/
 │   ├── 0022/main.c     Document Viewer           (CWE-22)
@@ -107,7 +107,7 @@ All shell scripts support `-h` / `--help` for usage information.
 
 Every server binary accepts the same options:
 
-```
+```text
 Usage: ./cwe/0078/a.out [-v|--verbose] [-h|--help]
 
 Options:
@@ -121,7 +121,7 @@ Options:
 When started with `--verbose` (or via `bin/run.sh <id> -v`), the server
 logs each request and response to stderr:
 
-```
+```text
 [2026-02-18 04:30:15] GET /ping?host=127.0.0.1
 [2026-02-18 04:30:15]   exec: ping -c 3 127.0.0.1 2>&1
 [2026-02-18 04:30:18]   -> 200 OK (text/plain, 342 bytes)
@@ -148,9 +148,9 @@ code 0 if all tests pass, or 1 if any test fails.
 
 Most checks compile with the default flags `-Wall -Wextra -O2`. Exceptions:
 
-| Directory | Extra flags | Reason |
-|---|---|---|
-| `cwe/0089` | `-lsqlite3` | Links against the SQLite3 library |
+| Directory  | Extra flags                                | Reason                                                              |
+| ---------- | ------------------------------------------ | ------------------------------------------------------------------- |
+| `cwe/0089` | `-lsqlite3`                                | Links against the SQLite3 library                                   |
 | `cwe/0787` | `-fno-stack-protector -D_FORTIFY_SOURCE=0` | Disables compiler mitigations so the buffer overflow is exploitable |
 
 These flags are applied automatically by `bin/build.sh`.
