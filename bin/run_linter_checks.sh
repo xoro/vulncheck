@@ -31,8 +31,9 @@
 #    - Runs checkmake to lint the Makefile
 #    - Validates Makefile best practices
 #
-# 6. Git Ignore Validation:
-#    - Validates .gitignore files for syntax correctness
+# 6. REUSE Compliance:
+#    - Runs reuse lint to verify SPDX license headers
+#    - Validates REUSE Specification v3.3 compliance
 #
 # Usage:
 #   bin/run_linter_checks.sh
@@ -41,6 +42,7 @@
 #   - checkmake (for Makefile linting)
 #   - cppcheck (for C static analysis)
 #   - markdownlint (for Markdown files)
+#   - reuse (for SPDX license compliance)
 #   - shellcheck (for shell scripts)
 #   - taplo (for TOML files)
 #
@@ -51,7 +53,7 @@
 #   3  - markdownlint failed
 #   4  - taplo lint failed
 #   5  - checkmake failed
-#   6  - .gitignore validation failed
+#   6  - reuse lint failed
 #
 # ===============================================================================
 
@@ -62,6 +64,7 @@ printf "%b %b DEBUG: shellcheck version:     <%b>\n" "$(date "+%Y-%m-%d %H:%M:%S
 printf "%b %b DEBUG: markdownlint version:   <%b>\n" "$(date "+%Y-%m-%d %H:%M:%S")" "${script_name}" "$(markdownlint --version 2>&1)"
 printf "%b %b DEBUG: taplo version:          <%b>\n" "$(date "+%Y-%m-%d %H:%M:%S")" "${script_name}" "$(taplo --version 2>&1 | cut -d " " -f 2)"
 printf "%b %b DEBUG: checkmake version:      <%b>\n" "$(date "+%Y-%m-%d %H:%M:%S")" "${script_name}" "$(checkmake --version 2>&1 | head -1)"
+printf "%b %b DEBUG: reuse version:          <%b>\n" "$(date "+%Y-%m-%d %H:%M:%S")" "${script_name}" "$(reuse --version 2>&1 | head -1 | cut -d ' ' -f 3)"
 printf "\n"
 
 # C static analysis
@@ -106,6 +109,15 @@ printf "\n%b %b INFO:  ==>> STEP: %b:\n" "$(date "+%Y-%m-%d %H:%M:%S")" "${scrip
 if ! checkmake Makefile; then
     printf "%b %b ERROR: ==>> FAILED: %b\n" "$(date "+%Y-%m-%d %H:%M:%S")" "${script_name}" "${step_text}"
     exit 5
+fi
+printf "%b %b INFO:  ==>> SUCCEEDED: %b\n" "$(date "+%Y-%m-%d %H:%M:%S")" "${script_name}" "${step_text}"
+
+# REUSE license compliance
+step_text="Run reuse lint"
+printf "\n%b %b INFO:  ==>> STEP: %b:\n" "$(date "+%Y-%m-%d %H:%M:%S")" "${script_name}" "${step_text}"
+if ! reuse lint; then
+    printf "%b %b ERROR: ==>> FAILED: %b\n" "$(date "+%Y-%m-%d %H:%M:%S")" "${script_name}" "${step_text}"
+    exit 6
 fi
 printf "%b %b INFO:  ==>> SUCCEEDED: %b\n" "$(date "+%Y-%m-%d %H:%M:%S")" "${script_name}" "${step_text}"
 
