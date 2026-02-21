@@ -3,10 +3,14 @@
 #
 # .gitignore for vulncheck
 #
-# Ignores build artefacts produced by compiling main.c.
+# Ignores build artefacts produced by compiling main.c in cwe/ directories.
 
-# Compiled binary (output of make / bin/build.sh).
+# Compiled binaries (output of make / bin/build.sh).
+a.out
 vulncheck
+
+# Sample documents created by cwe/0022 (Document Viewer).
+docs/
 
 # Object files (not currently produced, but just in case).
 *.o

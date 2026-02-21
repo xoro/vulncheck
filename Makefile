@@ -1,38 +1,39 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright (c) 2026, Timo Pallach (timo@pallach.de)
 #
-# Makefile for vulncheck - Intentionally vulnerable HTTP server.
+# Makefile — build, run, and test CWE check servers.
 #
-# This Makefile is written in portable POSIX make syntax so that it
-# works with both GNU make and BSD make without modification.
+# Each CWE directory (cwe/0078, cwe/0079, ...) contains a main.c
+# that compiles into an a.out binary.  Use the shell scripts in bin/
+# for the primary workflow; this Makefile provides convenient aliases.
 #
 # Targets:
-#   all   (default)  Compile the vulncheck binary from main.c.
-#   run              Build (if needed) and start the server on port 8080.
-#   clean            Remove the compiled binary.
-#
-# The compiler defaults to "cc", which resolves to the system compiler
-# on any POSIX system (clang on macOS, gcc on most Linux distros).
-# Override with: make CC=gcc
+#   all            Build all checks via bin/build.sh.
+#   build-<id>     Build a single check (e.g. make build-89 or make build-0089).
+#   run-<id>       Build and run a check (e.g. make run-78 or make run-0078).
+#   test-<id>      Run tests for a check (e.g. make test-79 or make test-0079).
+#   clean          Remove all compiled binaries.
 #
 # Examples:
-#   make                  # build
-#   make run              # build and run
-#   make clean            # remove binary
-#   make CC=gcc           # build with gcc explicitly
-#   make CFLAGS="-g -O0"  # build with debug flags
+#   make                       # build all checks
+#   make build-89              # build CWE-89 only
+#   make run-0078              # build and run CWE-78
+#   make test-79               # run tests for CWE-79
+#   make clean                 # remove all binaries
 
-CC = cc
-CFLAGS = -Wall -Wextra -O2
-TARGET = vulncheck
+.PHONY: all clean
 
-all: $(TARGET)
+all:
+	./bin/build.sh all
 
-$(TARGET): main.c
-	$(CC) $(CFLAGS) -o $(TARGET) main.c
+build-%:
+	./bin/build.sh $*
 
-run: $(TARGET)
-	./$(TARGET)
+run-%:
+	./bin/run.sh $*
+
+test-%:
+	./bin/check.sh $*
 
 clean:
-	rm -f $(TARGET)
+	./bin/clean.sh

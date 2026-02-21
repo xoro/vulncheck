@@ -3,28 +3,67 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright (c) 2026, Timo Pallach (timo@pallach.de)
 #
-# clean.sh - Remove the compiled vulncheck binary.
+# clean.sh - Remove compiled binaries from CWE check directories.
 #
-# Deletes the "vulncheck" executable from the project root directory.
-# Uses "rm -f" so it succeeds silently even if the binary does not exist.
-#
-# This script resolves its own location to find the project root, so it
-# can be invoked from any working directory.
+# Finds a.out binaries in cwe/ directories and removes them.
 #
 # Usage:
-#   bin/clean.sh            Remove the binary.
-#   bin/clean.sh -h|--help  Show this help message.
+#   bin/clean.sh                  Remove all binaries.
+#   bin/clean.sh <id>             Remove binary for a single check.
+#   bin/clean.sh -h|--help        Show this help message.
+#
+# The CWE ID can be given with or without leading zeros (e.g. 78 or 0078).
 #
 # Exit codes:
-#   0  Always (rm -f never fails).
+#   0  Always.
 
 set -e
 
-case "${1:-}" in
-	-h|--help) printf "Usage: %s [-h|--help]\nRemove the compiled vulncheck binary.\n" "$0"; exit 0 ;;
-esac
+. "$(dirname "$0")/lib.sh"
 
-# Resolve the project root directory (one level up from bin/).
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-rm -f "$ROOT/vulncheck"
-echo "Cleaned: $ROOT/vulncheck"
+show_help() {
+	printf "Usage: %s [id] [-h|--help]\n" "$0"
+	printf "  [id]      CWE ID (e.g. 78 or 0078).\n"
+	printf "            If omitted, all checks are cleaned.\n"
+	printf "  -h        Show this help message\n"
+}
+
+clean_one() {
+	binary="$ROOT/cwe/$1/a.out"
+	if [ -f "$binary" ]; then
+		rm -f "$binary"
+		printf "Removed: %s\n" "$binary"
+	else
+		printf "Nothing to clean for %s.\n" "$1"
+	fi
+}
+
+clean_all() {
+	found=0
+	for binary in "$ROOT"/cwe/*/a.out; do
+		if [ -f "$binary" ]; then
+			rm -f "$binary"
+			printf "Removed: %s\n" "$binary"
+			found=$((found + 1))
+		fi
+	done
+
+	if [ "$found" -eq 0 ]; then
+		echo "Nothing to clean."
+	else
+		printf "Cleaned %d binary(ies).\n" "$found"
+	fi
+}
+
+case "${1:-}" in
+	-h|--help)
+		show_help
+		exit 0
+		;;
+	"")
+		clean_all
+		;;
+	*)
+		clean_one "$(normalize_id "$1")"
+		;;
+esac

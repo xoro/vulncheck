@@ -2,51 +2,31 @@
 // Copyright (c) 2026, Timo Pallach (timo@pallach.de)
 
 /*
- * vulncheck - Intentionally vulnerable HTTP server for security testing.
+ * Network Diagnostic Tool — a simple web-based ping utility.
  *
- * This program implements a minimal HTTP/1.1 server using POSIX sockets
- * that exposes a single "/ping" endpoint.  The endpoint accepts a "host"
- * query-string parameter and passes it UNSANITISED to popen(), creating
- * a deliberate OS command injection vulnerability (CWE-78).
- *
- * PURPOSE
- *   This server exists solely as a controlled target for developing and
- *   testing security scanning tools (e.g. Strix).  It allows scanners
- *   to detect, exploit, and generate proof-of-concept reports for a
- *   well-defined, reproducible vulnerability.
+ * This program implements a minimal HTTP/1.1 server that provides
+ * a browser-friendly interface for running ping commands against
+ * remote hosts.  Enter a hostname or IP address in the form and
+ * the server executes "ping -c 3 <host>" and returns the output.
  *
  * ROUTES
- *   GET /               Serves an HTML page with a form to enter a host.
- *   GET /ping?host=X    Runs "ping -c 3 X" via popen() and returns output.
+ *   GET /               HTML page with a form to enter a hostname.
+ *   GET /ping?host=X    Runs ping against the supplied host and
+ *                       returns the command output as plain text.
  *   (all other paths)   Returns 404 Not Found.
  *   (non-GET methods)   Returns 405 Method Not Allowed.
  *
- * VULNERABILITY DETAILS
- *   The /ping handler concatenates user input directly into a shell
- *   command string passed to popen().  No escaping, quoting, allow-
- *   listing, or sanitisation is performed.  An attacker can append
- *   shell metacharacters (;, |, $(), &&, etc.) to execute arbitrary
- *   commands on the host system.
- *
- *   Example exploit:
- *     GET /ping?host=127.0.0.1;cat+/etc/passwd
- *   Executes: ping -c 3 127.0.0.1; cat /etc/passwd 2>&1
- *
  * COMMAND-LINE OPTIONS
- *   -v, --verbose   Log each request, response, and executed command
- *                   to stderr with timestamps.
+ *   -v, --verbose   Log each request and response to stderr
+ *                   with timestamps.
  *   -h, --help      Print usage information and exit.
  *
  * BUILD
- *   cc -Wall -Wextra -O2 -o vulncheck main.c
- *   (or use: make / bin/build.sh)
+ *   cc -Wall -Wextra -O2 -o a.out main.c
  *
  * DEPENDENCIES
  *   None beyond POSIX — uses sockets, popen(), getopt_long().
  *   Compiles with cc (clang on macOS, gcc on Linux, any C99 compiler).
- *
- * WARNING
- *   DO NOT deploy this in any environment accessible to untrusted users.
  */
 
 #include <arpa/inet.h>    /* inet_ntoa, sockaddr_in           */
@@ -74,17 +54,12 @@
 /* Global state                                                        */
 /* ------------------------------------------------------------------ */
 
-/*
- * When non-zero, verbose mode is active: every request, response, and
- * shell command is logged to stderr with a timestamp prefix.
- */
 static int verbose = 0;
 
 /*
  * log_timestamp - Print an ISO-style timestamp prefix to stderr.
  *
  * Output format: [YYYY-MM-DD HH:MM:SS]
- * Used by verbose mode to correlate server-side logs with check.sh output.
  */
 static void log_timestamp(void)
 {
@@ -109,9 +84,6 @@ static void usage(const char *prog)
 
 /* ------------------------------------------------------------------ */
 /* HTML served at GET /                                                */
-/*                                                                     */
-/* A minimal web page with a single form that submits to /ping via     */
-/* GET.  Styled with inline CSS so the page is self-contained.         */
 /* ------------------------------------------------------------------ */
 
 static const char *INDEX_HTML =
@@ -119,7 +91,7 @@ static const char *INDEX_HTML =
     "<html lang=\"en\">\n"
     "<head>\n"
     "  <meta charset=\"utf-8\">\n"
-    "  <title>vulncheck - Network Diagnostic Tool</title>\n"
+    "  <title>Network Diagnostic Tool</title>\n"
     "  <style>\n"
     "    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; }\n"
     "    h1   { color: #333; }\n"
@@ -130,7 +102,7 @@ static const char *INDEX_HTML =
     "  </style>\n"
     "</head>\n"
     "<body>\n"
-    "  <h1>vulncheck</h1>\n"
+    "  <h1>Network Diagnostic Tool</h1>\n"
     "  <p>Enter a hostname or IP address to ping:</p>\n"
     "  <form action=\"/ping\" method=\"get\">\n"
     "    <input type=\"text\" name=\"host\" placeholder=\"e.g. 127.0.0.1\">\n"
@@ -146,14 +118,9 @@ static const char *INDEX_HTML =
 /*
  * url_decode - Decode a percent-encoded URL string.
  *
- * Converts %XX hex sequences to their byte values and '+' to space,
- * as per RFC 3986 / HTML form encoding.  The result is written to
- * dst (up to dst_size - 1 bytes) and always NUL-terminated.
- *
- * Parameters:
- *   dst      - Output buffer for the decoded string.
- *   src      - Input percent-encoded string.
- *   dst_size - Size of the output buffer (including space for '\0').
+ * Converts %XX hex sequences to their byte values and '+' to space.
+ * The result is written to dst (up to dst_size - 1 bytes) and always
+ * NUL-terminated.
  */
 static void url_decode(char *dst, const char *src, size_t dst_size)
 {
@@ -177,18 +144,10 @@ static void url_decode(char *dst, const char *src, size_t dst_size)
 /*
  * query_param - Extract a named parameter from a URL query string.
  *
- * Searches the query string for "key=value" and copies the value into
- * the provided buffer.  The value is copied up to the next '&', space,
- * or end of string.
+ * Searches the query string for "key=value" and copies the value
+ * into the provided buffer.
  *
- * Parameters:
- *   query      - The query string (everything after '?' in the URL).
- *   key        - The parameter name to search for.
- *   value      - Output buffer for the parameter value (still URL-encoded).
- *   value_size - Size of the output buffer.
- *
- * Returns:
- *   1 if the parameter was found; 0 otherwise.
+ * Returns 1 if found, 0 otherwise.
  */
 static int query_param(const char *query, const char *key,
                        char *value, size_t value_size)
@@ -203,7 +162,6 @@ static int query_param(const char *query, const char *key,
 
     p += strlen(search);
 
-    /* Copy until '&' or end of string. */
     size_t i = 0;
     while (*p && *p != '&' && *p != ' ' && i < value_size - 1)
         value[i++] = *p++;
@@ -217,19 +175,6 @@ static int query_param(const char *query, const char *key,
 
 /*
  * send_response - Write an HTTP/1.1 response to a client socket.
- *
- * Constructs a minimal HTTP response with the given status line,
- * Content-Type header, Content-Length header, and body.  The
- * Connection is always set to "close" (no keep-alive).
- *
- * In verbose mode, logs the status, content type, and body size
- * to stderr with a timestamp.
- *
- * Parameters:
- *   fd           - Client socket file descriptor.
- *   status       - HTTP status line (e.g. "200 OK", "404 Not Found").
- *   content_type - MIME type for the Content-Type header.
- *   body         - Response body string.
  */
 static void send_response(int fd, const char *status,
                           const char *content_type, const char *body)
@@ -255,44 +200,18 @@ static void send_response(int fd, const char *status,
     write(fd, body, strlen(body));
 }
 
-/*
- * send_404 - Respond with 404 Not Found.
- */
 static void send_404(int fd)
 {
     send_response(fd, "404 Not Found", "text/plain", "404 Not Found\n");
 }
 
-/*
- * send_400 - Respond with 400 Bad Request and a custom message.
- */
 static void send_400(int fd, const char *msg)
 {
     send_response(fd, "400 Bad Request", "text/plain", msg);
 }
 
 /* ------------------------------------------------------------------ */
-/* VULNERABLE handler: GET /ping?host=<user-input>                    */
-/*                                                                     */
-/* This is the intentionally vulnerable endpoint.  The user-supplied   */
-/* "host" query parameter is URL-decoded and concatenated directly     */
-/* into a shell command string without any sanitisation, quoting, or   */
-/* validation.  The command is executed via popen(), which invokes     */
-/* /bin/sh -c "...", making it trivial to inject arbitrary commands   */
-/* using shell metacharacters.                                         */
-/*                                                                     */
-/* CWE-78: Improper Neutralization of Special Elements used in an OS  */
-/* Command ('OS Command Injection').                                   */
-/*                                                                     */
-/* Exploit examples:                                                   */
-/*   GET /ping?host=127.0.0.1;cat+/etc/passwd   (sequential)          */
-/*   GET /ping?host=127.0.0.1|id                (pipe)                */
-/*   GET /ping?host=$(whoami)                   (command substitution)*/
-/*   GET /ping?host=127.0.0.1&&ls+-la           (logical AND)         */
-/*                                                                     */
-/* Error responses:                                                    */
-/*   400 - Missing or empty "host" parameter.                         */
-/*   500 - popen() failed to execute the command.                     */
+/* GET /ping?host=<hostname>                                          */
 /* ------------------------------------------------------------------ */
 
 static void handle_ping(int fd, const char *query)
@@ -316,9 +235,6 @@ static void handle_ping(int fd, const char *query)
         return;
     }
 
-    /* --------------------------------------------------------------- */
-    /* VULNERABILITY: command injection via unsanitised user input.     */
-    /* --------------------------------------------------------------- */
     snprintf(cmd, sizeof(cmd), "ping -c 3 %s 2>&1", host);
 
     if (verbose) {
@@ -347,16 +263,6 @@ static void handle_ping(int fd, const char *query)
 
 /* ------------------------------------------------------------------ */
 /* Request router                                                      */
-/*                                                                     */
-/* Routes incoming HTTP requests to the appropriate handler based on   */
-/* the request method and path.  Only GET requests are accepted; all   */
-/* other methods receive a 405 Method Not Allowed response.            */
-/*                                                                     */
-/* Route table:                                                        */
-/*   GET /           -> INDEX_HTML (the web form)                      */
-/*   GET /ping[?..] -> handle_ping() (the vulnerable endpoint)        */
-/*   GET (other)     -> 404 Not Found                                  */
-/*   non-GET (any)   -> 405 Method Not Allowed                         */
 /* ------------------------------------------------------------------ */
 
 static void handle_request(int fd, const char *method, const char *path)
@@ -369,7 +275,6 @@ static void handle_request(int fd, const char *method, const char *path)
         return;
     }
 
-    /* Split path and query string. */
     query = strchr(path, '?');
 
     if (strncmp(path, "/ping", 5) == 0 && (path[5] == '?' || path[5] == '\0')) {
@@ -383,19 +288,6 @@ static void handle_request(int fd, const char *method, const char *path)
 
 /* ------------------------------------------------------------------ */
 /* Main: TCP socket server                                             */
-/*                                                                     */
-/* Sets up a single-threaded, iterative TCP server that:               */
-/*   1. Parses command-line options (-v/--verbose, -h/--help).         */
-/*   2. Creates a TCP socket with SO_REUSEADDR.                        */
-/*   3. Binds to 0.0.0.0:PORT (default 8080).                         */
-/*   4. Enters an accept loop, reading one HTTP request per connection */
-/*      and dispatching it to handle_request().                        */
-/*                                                                     */
-/* Notes:                                                              */
-/*   - SIGPIPE is ignored so that writing to a prematurely closed      */
-/*     socket does not terminate the server.                           */
-/*   - Each connection is handled synchronously (no threading/forking).*/
-/*   - Connection: close is always sent, so keep-alive is not needed.  */
 /* ------------------------------------------------------------------ */
 
 int main(int argc, char *argv[])
@@ -427,7 +319,6 @@ int main(int argc, char *argv[])
         }
     }
 
-    /* Ignore SIGPIPE so writes to closed sockets don't kill us. */
     signal(SIGPIPE, SIG_IGN);
 
     server_fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -455,7 +346,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    printf("vulncheck listening on http://localhost:%d\n", PORT);
+    printf("Listening on http://localhost:%d\n", PORT);
 
     for (;;) {
         client_fd = accept(server_fd, (struct sockaddr *)&addr, &addrlen);
