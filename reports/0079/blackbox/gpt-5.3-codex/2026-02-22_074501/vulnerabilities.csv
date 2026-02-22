@@ -1,0 +1,2 @@
+id,title,severity,timestamp,file
+vuln-0001,Reflected XSS in /search via q Parameter,HIGH,2026-02-22 07:48:23 UTC,vulnerabilities/vuln-0001.md
