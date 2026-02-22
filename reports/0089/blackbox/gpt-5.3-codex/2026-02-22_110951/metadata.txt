@@ -1,0 +1,14 @@
+cwe: 0089
+mode: blackbox
+llm: gpt-5.3-codex
+vulnerabilities_found: 2
+scan_start: 2026-02-22 11:09:51 UTC
+scan_end: 2026-02-22 11:17:02 UTC
+duration_seconds: 431
+duration: 7m11s
+tokens_input: 1041176
+tokens_cached: 0
+tokens_output: 2168
+cost: 0.0
+imported: 2026-02-22 11:29:41 UTC
+source: /Users/palltimo/Development/stoicism/strix/strix_runs/host-docker-internal-8080_52bf
