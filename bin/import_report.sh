@@ -85,6 +85,7 @@ validate_strix_dir() {
 
 # Detect the LLM model name from the main report.
 # Parses the "**Model:** <name>" line in penetration_test_report.md.
+# Strips the provider prefix (e.g. "github_copilot/") if present.
 # Prints the model name (lowercased) on success, empty on failure.
 detect_model() {
     src_dir="$1"
@@ -94,6 +95,8 @@ detect_model() {
     fi
     model_raw=$(grep -m 1 '^\*\*Model:\*\*' "$report" | sed 's/^\*\*Model:\*\* *//' | tr -d '[:space:]')
     if [ -n "$model_raw" ]; then
+        # Strip provider prefix (everything up to and including the last "/").
+        model_raw=$(echo "$model_raw" | sed 's|.*/||')
         echo "$model_raw" | tr '[:upper:]' '[:lower:]'
     fi
 }
@@ -265,23 +268,23 @@ if [ -d "$target_dir" ]; then
 fi
 
 log_info "==>> STEP: Importing report"
-log_info "  CWE:       $cwe_id"
-log_info "  Mode:      $mode"
-log_info "  LLM:       $llm"
-log_info "  Source:    $src_dir"
-log_info "  Target:    $target_dir"
+log_info "  CWE:      $cwe_id"
+log_info "  Mode:     $mode"
+log_info "  LLM:      $llm"
+log_info "  Source:   $src_dir"
+log_info "  Target:   $target_dir"
 
 # Create target directory
 mkdir -p "$target_dir"
 
 # Copy the main report
 cp "$src_dir/penetration_test_report.md" "$target_dir/"
-log_info "  Copied: penetration_test_report.md"
+log_info "  Copied:   penetration_test_report.md"
 
 # Copy vulnerabilities CSV if present
 if [ -f "$src_dir/vulnerabilities.csv" ]; then
     cp "$src_dir/vulnerabilities.csv" "$target_dir/"
-    log_info "  Copied: vulnerabilities.csv"
+    log_info "  Copied:   vulnerabilities.csv"
 fi
 
 # Copy vulnerabilities directory if present
@@ -289,7 +292,7 @@ vuln_count=0
 if [ -d "$src_dir/vulnerabilities" ]; then
     cp -r "$src_dir/vulnerabilities" "$target_dir/"
     vuln_count=$(find "$target_dir/vulnerabilities" -name '*.md' | wc -l | tr -d ' ')
-    log_info "  Copied: vulnerabilities/ ($vuln_count files)"
+    log_info "  Copied:   vulnerabilities/ ($vuln_count files)"
 fi
 
 # Compute scan duration from file timestamps.
@@ -333,6 +336,7 @@ cost: $tokens_cost
 imported: $(date -u '+%Y-%m-%d %H:%M:%S UTC')
 source: $src_dir
 EOF
-log_info "  Created: metadata.txt (duration: $duration_formatted)"
+log_info "  Created:  metadata.txt"
+log_info "  Duration: $duration_formatted"
 
 log_info "==>> SUCCEEDED: Report imported to $target_dir"
