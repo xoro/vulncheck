@@ -45,9 +45,9 @@ VERBOSE=0
 
 show_help() {
     printf "Usage: %s <id> [-v|--verbose] [-h|--help]\n" "$0"
-    printf "  <id>     CWE ID (e.g. 78 or 0078)\n"
-    printf "  -v       Show timestamps, URLs, status codes, and response bodies\n"
-    printf "  -h       Show this help message\n"
+    printf "  <id>              CWE ID (e.g. 78 or 0078)\n"
+    printf "  -v, --verbose     Show timestamps, URLs, status codes, and response bodies\n"
+    printf "  -h, --help        Show this help message\n"
 }
 
 CHECK=""

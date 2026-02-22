@@ -24,9 +24,9 @@ set -e
 
 show_help() {
     printf "Usage: %s [id] [-h|--help]\n" "$0"
-    printf "  [id]      CWE ID (e.g. 78 or 0078).\n"
-    printf "            If omitted, all checks are cleaned.\n"
-    printf "  -h        Show this help message\n"
+    printf "  [id]           CWE ID (e.g. 78 or 0078).\n"
+    printf "                 If omitted, all checks are cleaned.\n"
+    printf "  -h, --help     Show this help message\n"
 }
 
 clean_one() {
