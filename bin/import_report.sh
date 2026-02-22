@@ -54,7 +54,7 @@ show_help() {
 
 log_info() {
     printf "%s import_report.sh INFO: %s\n" \
-        "$(date -u '+%Y-%m-%d %H:%M:%S')" "$1"
+        "$(date -u '+%Y-%m-%d %H:%M:%S')" "$1" >&2
 }
 
 log_error() {
