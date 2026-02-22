@@ -83,7 +83,7 @@ bin/import_report.sh --report-dir ~/Development/stoicism/strix/strix_runs/0022_4
 ```
 
 If the auto-detected CWE is ambiguous or missing, the script prompts
-interactively. Use `--cwe` to override auto-detection (useful for CI):
+interactively. Use `--cwe` to override in blackbox mode (for CI):
 
 ```sh
 bin/import_report.sh --report-dir <strix-run-dir> --cwe 0022
@@ -101,7 +101,7 @@ The script exits with an error if the line is missing.
 - If all vulnerability files share the same CWE, it is used automatically.
 - If multiple different CWEs are found, the user is prompted to choose.
 - If no CWE can be detected, the user is prompted to enter one.
-- The `--cwe` option skips auto-detection entirely.
+- The `--cwe` option skips auto-detection in blackbox mode only.
 
 Example:
 

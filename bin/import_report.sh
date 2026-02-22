@@ -16,7 +16,7 @@
 #   - If all vulnerability files share the same CWE, it is used automatically.
 #   - If multiple different CWEs are found, the user is prompted to choose.
 #   - If no CWE can be detected, the user is prompted to enter one.
-#   - The --cwe option overrides auto-detection (useful for CI/scripted use).
+#   - The --cwe option overrides auto-detection in blackbox mode only.
 #
 # Usage:
 #   bin/import_report.sh --report-dir <strix-run-dir>
@@ -45,7 +45,7 @@ show_help() {
     printf "\n"
     printf "Options:\n"
     printf "  -r, --report-dir  Path to the Strix run output directory\n"
-    printf "  -c, --cwe         CWE ID override (skip auto-detection)\n"
+    printf "  -c, --cwe         CWE ID override (blackbox mode only)\n"
     printf "  -h, --help        Show this help message\n"
     printf "\n"
     printf "CWE, scan mode and LLM model are auto-detected from the report files.\n"
@@ -312,14 +312,21 @@ if [ -z "$llm" ]; then
 fi
 log_info "Auto-detected model: $llm"
 
+# Detect scan mode first (needed to decide CWE handling).
+mode=$(detect_mode "$src_dir")
+
 # Detect or use overridden CWE.
-if [ -n "$cwe_override" ]; then
+# The --cwe override is only honoured in blackbox mode where the scanner
+# may not reliably identify the CWE from runtime behaviour alone.
+if [ -n "$cwe_override" ] && [ "$mode" = "blackbox" ]; then
     cwe_id=$(normalize_id "$cwe_override")
     log_info "Using CWE override: $cwe_id"
 else
+    if [ -n "$cwe_override" ] && [ "$mode" != "blackbox" ]; then
+        log_info "Ignoring --cwe override (only applies in blackbox mode)"
+    fi
     cwe_id=$(detect_cwe_id "$src_dir")
 fi
-mode=$(detect_mode "$src_dir")
 
 # Validate the detected CWE exists in this repository.
 validate_cwe_id "$cwe_id"
