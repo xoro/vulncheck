@@ -15,6 +15,8 @@ excludes = [
   "*.gitignore", # Git ignore files (no formatter needed)
   "*.out",       # Compiled binaries (build artefacts)
   "*.txt",       # Plain text files (runtime sample data in docs/)
+  # Imported reports are LLM-generated and must be preserved verbatim
+  "reports/**",
 ]
 
 [formatter.clang-format]
