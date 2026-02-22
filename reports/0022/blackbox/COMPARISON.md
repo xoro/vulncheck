@@ -179,3 +179,33 @@ were depth of exploration, speed, and report actionability:
 - For **efficiency**: gpt-5.3-codex completed the assessment in one-third
   of the time with one-quarter of the tokens, while still producing a
   sound finding with strong evidence methodology.
+
+## Model selection by use case
+
+### Development and vulnerability remediation
+
+claude-sonnet-4.6 is the strongest choice for development teams fixing
+discovered vulnerabilities. It retrieved the application source code via the
+traversal itself, identified the exact `snprintf` + `fopen` call sequence, and
+provided complete, working C code fixes in the remediation section. A developer
+receives a copy-paste-ready patch. claude-opus-4.6 found the same root cause
+but provided no code samples. gpt-5.3-codex described fixes at a functional
+level only.
+
+### Blackbox penetration testing teams
+
+The best model depends on the engagement objective:
+
+- **Thoroughness and compliance audits**: claude-opus-4.6 delivers the broadest
+  file enumeration (6 system files), comprehensive negative testing
+  documentation (XSS, SSRF, template injection, command injection all tested
+  and excluded), and OS identification from file contents. Best suited for
+  reports that need to demonstrate full coverage.
+- **Speed and high-volume scanning**: gpt-5.3-codex completes assessments 3x
+  faster with 4x fewer tokens and uses strong evidence methodology (SHA-256
+  deterministic proof). Best suited for scanning many targets quickly where
+  sound findings are sufficient without exhaustive exploration.
+- **Balanced approach**: claude-sonnet-4.6 offers a good middle ground on speed
+  and depth. It uniquely pivoted from blackbox to greybox by pulling source
+  code through the vulnerability. Useful when the pentest team also
+  collaborates with developers on remediation.
