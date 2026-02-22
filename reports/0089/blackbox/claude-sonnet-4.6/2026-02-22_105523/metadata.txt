@@ -1,0 +1,14 @@
+cwe: 0089
+mode: blackbox
+llm: claude-sonnet-4.6
+vulnerabilities_found: 2
+scan_start: 2026-02-22 10:55:23 UTC
+scan_end: 2026-02-22 11:05:29 UTC
+duration_seconds: 606
+duration: 10m6s
+tokens_input: 941135
+tokens_cached: 886968
+tokens_output: 4313
+cost: 0.0
+imported: 2026-02-22 11:08:47 UTC
+source: /Users/palltimo/Development/stoicism/strix/strix_runs/host-docker-internal-8080_2e43
