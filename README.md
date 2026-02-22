@@ -60,12 +60,14 @@ vulncheck/
 │   ├── 0787/main.c     Message Echo Service      (CWE-787)
 │   └── 0862/main.c     Team Dashboard            (CWE-862)
 ├── bin/
-│   ├── build.sh        Compile one or all checks
-│   ├── check.sh        Integration test suite
-│   ├── clean.sh        Remove compiled binaries
-│   ├── lib.sh          Shared helpers (ROOT, normalize_id)
-│   └── run.sh          Build (if needed) and start a server
-├── Makefile            Convenience aliases for the shell scripts
+│   ├── build.sh           Compile one or all checks
+│   ├── check.sh           Integration test suite
+│   ├── clean.sh           Remove compiled binaries
+│   ├── import_report.sh   Import a Strix pentest run into reports/
+│   ├── lib.sh             Shared helpers (ROOT, normalize_id)
+│   └── run.sh             Build (if needed) and start a server
+├── reports/               Pentest reports (see reports/README.md)
+├── Makefile               Convenience aliases for the shell scripts
 ├── .gitignore          Ignores build artefacts
 ├── LICENSE             BSD-2-Clause licence text
 └── README.md           This file
@@ -173,6 +175,39 @@ providers, prompting strategies, or scanner implementations.
 bin/run.sh 78
 strix --target http://localhost:8080
 ```
+
+### Scan Modes
+
+- **Blackbox** — the scanner only has network access to the running
+  server. No source code is provided.
+
+  ```sh
+  export STRIX_LLM=github_copilot/claude-sonnet-4.6
+  strix --target http://localhost:8080 --scan-mode deep --non-interactive
+  ```
+
+- **Whitebox** — the scanner has access to the source code directory
+  and can analyse the code before or during testing.
+
+  ```sh
+  export STRIX_LLM=github_copilot/claude-sonnet-4.6
+  strix --target ~/Development/stoicism/vulncheck/cwe/0022/ --scan-mode deep --non-interactive
+  ```
+
+### Storing Reports
+
+Pentest reports are stored in the `reports/` directory, organised by
+CWE, scan mode, LLM model, and run timestamp. Use the import script
+to copy a Strix run into the correct location (CWE and mode are
+auto-detected from the report files):
+
+```sh
+bin/import_report.sh --model claude-sonnet-4.6 \
+    --report-dir ~/Development/stoicism/strix/strix_runs/0022_4785
+```
+
+See [reports/README.md](reports/README.md) for the full directory
+layout and naming conventions.
 
 ## Licence
 

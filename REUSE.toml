@@ -5,10 +5,6 @@ version = 1
 
 # Files that cannot contain inline SPDX headers
 [[annotations]]
-path = [
-  ".markdownlint.json",
-  "docs/**",
-  "LICENSES/**",
-]
+path = [".markdownlint.json", "docs/**", "LICENSES/**", "reports/**"]
 SPDX-FileCopyrightText = "2026 Timo Pallach (timo@pallach.de)"
 SPDX-License-Identifier = "BSD-2-Clause"
