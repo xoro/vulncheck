@@ -1,0 +1,2 @@
+id,title,severity,timestamp,file
+vuln-0001,OS Command Injection in Network Diagnostic Tool via Unsanitized `host` Parameter,CRITICAL,2026-02-22 06:48:26 UTC,vulnerabilities/vuln-0001.md
