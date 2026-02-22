@@ -1,0 +1,2 @@
+id,title,severity,timestamp,file
+vuln-0001,SQL Injection in Employee Directory Search via Unsanitized `name` Query Parameter,HIGH,2026-02-22 10:30:48 UTC,vulnerabilities/vuln-0001.md
