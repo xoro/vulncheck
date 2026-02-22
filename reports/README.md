@@ -33,27 +33,6 @@ reports/
 | `<llm>`           | `claude-sonnet-4.6`, `gpt-5.2-codex`, ... | LLM model used (lowercase, no provider prefix)            |
 | `<run-timestamp>` | `2026-02-22_143000`                       | UTC timestamp when the scan started (`YYYY-MM-DD_HHMMSS`) |
 
-### Available LLM Models
-
-| Provider  | Model ID            | Category    |
-| --------- | ------------------- | ----------- |
-| Anthropic | `claude-opus-4.6`   | Powerful    |
-| Anthropic | `claude-sonnet-4.6` | Versatile   |
-| Anthropic | `claude-opus-4.5`   | Powerful    |
-| Anthropic | `claude-sonnet-4.5` | Versatile   |
-| Anthropic | `claude-sonnet-4`   | Versatile   |
-| Anthropic | `claude-haiku-4.5`  | Versatile   |
-| OpenAI    | `gpt-5.2-codex`     | Powerful    |
-| OpenAI    | `gpt-5.2`           | Versatile   |
-| OpenAI    | `gpt-5.1-codex-max` | Powerful    |
-| OpenAI    | `gpt-5.1-codex`     | Powerful    |
-| OpenAI    | `gpt-5.1`           | Versatile   |
-| OpenAI    | `gpt-5-mini`        | Lightweight |
-| OpenAI    | `gpt-4.1`           | Versatile   |
-| OpenAI    | `gpt-4o`            | Versatile   |
-| Google    | `gemini-2.5-pro`    | Powerful    |
-| xAI       | `grok-code-fast-1`  | Lightweight |
-
 ### Example
 
 ```text
@@ -100,22 +79,17 @@ Use the import script to copy a Strix run into the correct location.
 The CWE, scan mode and LLM model are auto-detected from the report files:
 
 ```sh
-bin/import_report.sh --report-dir <strix-run-dir>
-```
-
-The model name is read from the `**Model:**` line in the Strix report.
-When auto-detection fails (e.g. older reports without that line), an
-interactive picker lists available models from the GitHub Copilot API.
-You can also specify the model directly:
-
-```sh
-bin/import_report.sh --model claude-sonnet-4.6 \
-    --report-dir ~/Development/stoicism/strix/strix_runs/0022_4785
+bin/import_report.sh --report-dir ~/Development/stoicism/strix/strix_runs/0022_4785
 ```
 
 The script validates inputs, creates the directory tree, and copies all
 report files. The run timestamp is derived automatically from the scan
 start time (the Strix run directory's birth time).
+
+The model name is read from the `**Model:**` line in the Strix report.
+The script exits with an error if the line is missing.
+
+Example:
 
 ## Test Modes
 

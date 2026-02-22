@@ -14,14 +14,10 @@
 #
 # Usage:
 #   bin/import_report.sh --report-dir <strix-run-dir>
-#   bin/import_report.sh --model <llm> --report-dir <strix-run-dir>
-#   bin/import_report.sh -m <llm> -r <strix-run-dir>
+#   bin/import_report.sh -r <strix-run-dir>
 #   bin/import_report.sh -h|--help
 #
 # Options:
-#   -m, --model       LLM model name (e.g. claude-sonnet-4.6, gpt-5.2-codex).
-#                     Auto-detected from the report when omitted.  Falls back
-#                     to an interactive picker if detection fails.
 #   -r, --report-dir  Path to the Strix run output directory.
 #   -h, --help        Show this help message.
 #
@@ -37,16 +33,13 @@ set -e
 REPORTS_DIR="$ROOT/reports"
 
 show_help() {
-    printf "Usage: %s --report-dir <strix-run-dir> [--model <llm>]\n" "$0"
+    printf "Usage: %s --report-dir <strix-run-dir>\n" "$0"
     printf "\n"
     printf "Options:\n"
-    printf "  -m, --model       LLM model name (e.g. claude-sonnet-4.6)\n"
-    printf "                    Auto-detected from the report when omitted.\n"
-    printf "                    Falls back to an interactive picker.\n"
     printf "  -r, --report-dir  Path to the Strix run output directory\n"
     printf "  -h, --help        Show this help message\n"
     printf "\n"
-    printf "CWE and scan mode are auto-detected from the report files.\n"
+    printf "CWE, scan mode and LLM model are auto-detected from the report files.\n"
 }
 
 log_info() {
@@ -88,130 +81,6 @@ validate_strix_dir() {
         log_error "Missing penetration_test_report.md in: $src_dir"
         exit 1
     fi
-}
-
-# GitHub Copilot models API configuration.
-COPILOT_TOKEN_FILE="$HOME/.config/github-copilot/apps.json"
-COPILOT_MODELS_URL="https://api.githubcopilot.com/models"
-
-# Fetch picker-enabled model IDs from the GitHub Copilot API.
-# Prints one model ID per line on success, empty on failure.
-# Emits warnings when prerequisites are missing.
-fetch_models() {
-    if ! command -v curl >/dev/null 2>&1; then
-        log_info "WARN: curl not found, cannot fetch model list"
-        return 0
-    fi
-    if ! command -v jq >/dev/null 2>&1; then
-        log_info "WARN: jq not found, cannot fetch model list"
-        return 0
-    fi
-    if [ ! -f "$COPILOT_TOKEN_FILE" ]; then
-        log_info "WARN: $COPILOT_TOKEN_FILE not found, cannot fetch model list"
-        return 0
-    fi
-
-    token=$(jq -r '.[].oauth_token' "$COPILOT_TOKEN_FILE" 2>/dev/null) || token=""
-    if [ -z "$token" ]; then
-        log_info "WARN: Could not read token from $COPILOT_TOKEN_FILE"
-        return 0
-    fi
-
-    response=$(curl --silent --max-time 10 \
-        -H "Authorization: Bearer $token" \
-        "$COPILOT_MODELS_URL" 2>/dev/null) || response=""
-    if [ -z "$response" ]; then
-        log_info "WARN: Could not reach $COPILOT_MODELS_URL"
-        return 0
-    fi
-
-    echo "$response" | jq -r '.data[] | select(.model_picker_enabled == true) | .id' 2>/dev/null || true
-}
-
-# Validate the LLM model name against the GitHub Copilot models API.
-# Exits with an error if the model is not in the supported list.
-# Skips validation (with a warning) if the model list cannot be fetched.
-validate_model() {
-    model="$1"
-    models=$(fetch_models)
-    if [ -z "$models" ]; then
-        log_info "WARN: Skipping model validation (could not fetch model list)"
-        return 0
-    fi
-
-    if echo "$models" | grep -q -x "$model"; then
-        return 0
-    fi
-
-    log_error "Unsupported model: '$model'"
-    log_error "Available models:"
-    echo "$models" | while IFS= read -r m; do
-        log_error "  $m"
-    done
-    exit 1
-}
-
-# Show an interactive numbered list of available models and let the
-# user pick one.  Prints the selected model ID on stdout.
-# Exits with an error if the model list cannot be fetched or stdin is
-# not a terminal.
-select_model() {
-    models=$(fetch_models)
-    if [ -z "$models" ]; then
-        log_error "Cannot display model picker (model list unavailable)"
-        log_error "Please specify a model with --model"
-        exit 1
-    fi
-
-    if [ ! -t 0 ]; then
-        log_error "No --model specified and stdin is not a terminal"
-        log_error "Please specify a model with --model"
-        exit 1
-    fi
-
-    # Prefer fzf for interactive arrow-key selection when available.
-    if command -v fzf >/dev/null 2>&1; then
-        selected=$(echo "$models" | fzf --height=~20 --layout=reverse \
-            --prompt="Select model: " --no-info) || selected=""
-        if [ -z "$selected" ]; then
-            log_error "No model selected"
-            exit 1
-        fi
-        echo "$selected"
-        return 0
-    fi
-
-    # Fallback: numbered list with manual input.
-    printf "\nAvailable models:\n" >&2
-    i=1
-    echo "$models" | while IFS= read -r m; do
-        printf "  %2d) %s\n" "$i" "$m" >&2
-        i=$((i + 1))
-    done
-    total=$(echo "$models" | wc -l | tr -d ' ')
-    printf "\nSelect model [1-%s]: " "$total" >&2
-
-    # Read the user's choice.
-    read -r choice
-    if [ -z "$choice" ]; then
-        log_error "No model selected"
-        exit 1
-    fi
-
-    # Validate the choice is a number in range.
-    case "$choice" in
-    *[!0-9]*)
-        log_error "Invalid selection: '$choice' (must be a number)"
-        exit 1
-        ;;
-    esac
-    if [ "$choice" -lt 1 ] || [ "$choice" -gt "$total" ]; then
-        log_error "Selection out of range: $choice (must be 1-$total)"
-        exit 1
-    fi
-
-    # Extract the chosen model.
-    echo "$models" | sed -n "${choice}p"
 }
 
 # Detect the LLM model name from the main report.
@@ -325,7 +194,6 @@ format_duration() {
 }
 
 # Parse arguments
-llm=""
 src_dir=""
 
 while [ $# -gt 0 ]; do
@@ -333,14 +201,6 @@ while [ $# -gt 0 ]; do
     -h | --help)
         show_help
         exit 0
-        ;;
-    -m | --model)
-        if [ -z "${2:-}" ]; then
-            log_error "Option $1 requires an argument"
-            exit 1
-        fi
-        llm=$(echo "$2" | tr '[:upper:]' '[:lower:]')
-        shift 2
         ;;
     -r | --report-dir)
         if [ -z "${2:-}" ]; then
@@ -367,19 +227,14 @@ fi
 # Validate the strix run directory first (needed for auto-detection).
 validate_strix_dir "$src_dir"
 
-# Resolve the model name: CLI flag > auto-detect from report > interactive picker.
+# Auto-detect the model name from the report.
+llm=$(detect_model "$src_dir")
 if [ -z "$llm" ]; then
-    llm=$(detect_model "$src_dir")
-    if [ -n "$llm" ]; then
-        log_info "Auto-detected model: $llm"
-    else
-        llm=$(select_model)
-        log_info "Selected model: $llm"
-    fi
+    log_error "Could not detect model from: $src_dir/penetration_test_report.md"
+    log_error "Expected a '**Model:** <name>' line in the report header"
+    exit 1
 fi
-
-# Validate the model name against the GitHub Copilot models API.
-validate_model "$llm"
+log_info "Auto-detected model: $llm"
 
 # Auto-detect CWE and mode from the report files.
 cwe_id=$(detect_cwe_id "$src_dir")

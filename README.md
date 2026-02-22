@@ -198,12 +198,11 @@ strix --target http://localhost:8080
 
 Pentest reports are stored in the `reports/` directory, organised by
 CWE, scan mode, LLM model, and run timestamp. Use the import script
-to copy a Strix run into the correct location (CWE and mode are
+to copy a Strix run into the correct location (all dimensions are
 auto-detected from the report files):
 
 ```sh
-bin/import_report.sh --model claude-sonnet-4.6 \
-    --report-dir ~/Development/stoicism/strix/strix_runs/0022_4785
+bin/import_report.sh --report-dir ~/Development/stoicism/strix/strix_runs/0022_4785
 ```
 
 See [reports/README.md](reports/README.md) for the full directory
