@@ -1,0 +1,2 @@
+id,title,severity,timestamp,file
+vuln-0001,SQL Injection in GET /user via name Parameter in SQLite Query Construction,HIGH,2026-02-22 10:36:39 UTC,vulnerabilities/vuln-0001.md

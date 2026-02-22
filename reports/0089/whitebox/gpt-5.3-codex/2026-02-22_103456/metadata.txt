@@ -1,0 +1,14 @@
+cwe: 0089
+mode: whitebox
+llm: gpt-5.3-codex
+vulnerabilities_found: 1
+scan_start: 2026-02-22 10:34:56 UTC
+scan_end: 2026-02-22 10:39:09 UTC
+duration_seconds: 253
+duration: 4m13s
+tokens_input: 1025385
+tokens_cached: 0
+tokens_output: 3212
+cost: 0.0
+imported: 2026-02-22 10:43:57 UTC
+source: /Users/palltimo/Development/stoicism/strix/strix_runs/0089_3ff4
