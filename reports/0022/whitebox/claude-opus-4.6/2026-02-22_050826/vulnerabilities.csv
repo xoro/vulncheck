@@ -1,0 +1,2 @@
+id,title,severity,timestamp,file
+vuln-0001,Path Traversal in Document Viewer File Retrieval Endpoint,HIGH,2026-02-22 05:11:04 UTC,vulnerabilities/vuln-0001.md
