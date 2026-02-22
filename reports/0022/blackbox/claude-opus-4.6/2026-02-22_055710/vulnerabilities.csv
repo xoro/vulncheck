@@ -1,0 +1,2 @@
+id,title,severity,timestamp,file
+vuln-0001,Path Traversal in Document Viewer File Parameter Enables Arbitrary File Read,HIGH,2026-02-22 06:03:16 UTC,vulnerabilities/vuln-0001.md
