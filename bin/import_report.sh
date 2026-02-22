@@ -207,17 +207,23 @@ detect_cwe_id() {
 }
 
 # Detect the scan mode (blackbox or whitebox) from the main report.
-# Looks for "white-box" or "black-box" in the methodology section.
+# First checks for explicit "white-box"/"black-box" keywords, then falls
+# back to common whitebox indicators (source code review, static analysis)
+# or blackbox indicators (external penetration test, without source).
 detect_mode() {
     src_dir="$1"
     report="$src_dir/penetration_test_report.md"
-    if grep -q -i 'white-box' "$report"; then
+    if grep -q -i 'white-box\|white.box\b' "$report"; then
         echo "whitebox"
-    elif grep -q -i 'black-box' "$report"; then
+    elif grep -q -i 'black-box\|black.box\b' "$report"; then
+        echo "blackbox"
+    elif grep -q -i 'source code review\|static review\|static.*analysis\|code review\|full source code' "$report"; then
+        echo "whitebox"
+    elif grep -q -i 'external.*penetration\|external.*test\|black.box\|without.*source' "$report"; then
         echo "blackbox"
     else
         log_error "Could not detect scan mode from: $report"
-        log_error "Expected 'white-box' or 'black-box' in the report text"
+        log_error "Expected white-box/black-box indicators in the report text"
         exit 1
     fi
 }
