@@ -12,13 +12,21 @@
 # auto-detected from the Strix report files.  The run timestamp is derived
 # from the directory's birth time.
 #
+# CWE detection:
+#   - If all vulnerability files share the same CWE, it is used automatically.
+#   - If multiple different CWEs are found, the user is prompted to choose.
+#   - If no CWE can be detected, the user is prompted to enter one.
+#   - The --cwe option overrides auto-detection (useful for CI/scripted use).
+#
 # Usage:
 #   bin/import_report.sh --report-dir <strix-run-dir>
+#   bin/import_report.sh --report-dir <strix-run-dir> --cwe 0022
 #   bin/import_report.sh -r <strix-run-dir>
 #   bin/import_report.sh -h|--help
 #
 # Options:
 #   -r, --report-dir  Path to the Strix run output directory.
+#   -c, --cwe         CWE ID override (skip auto-detection).
 #   -h, --help        Show this help message.
 #
 # Exit codes:
@@ -33,13 +41,15 @@ set -e
 REPORTS_DIR="$ROOT/reports"
 
 show_help() {
-    printf "Usage: %s --report-dir <strix-run-dir>\n" "$0"
+    printf "Usage: %s --report-dir <strix-run-dir> [--cwe <id>]\n" "$0"
     printf "\n"
     printf "Options:\n"
     printf "  -r, --report-dir  Path to the Strix run output directory\n"
+    printf "  -c, --cwe         CWE ID override (skip auto-detection)\n"
     printf "  -h, --help        Show this help message\n"
     printf "\n"
     printf "CWE, scan mode and LLM model are auto-detected from the report files.\n"
+    printf "If multiple CWEs are found, or none, you will be prompted.\n"
 }
 
 log_info() {
@@ -125,21 +135,75 @@ detect_tokens() {
 
 # Detect the CWE identifier from vulnerability report files.
 # Parses the "**CWE:** CWE-<number>" line in vulnerabilities/*.md.
+# Collects all unique CWE IDs found across all vulnerability files.
+# Returns:
+#   - The single CWE ID if all files agree.
+#   - Prompts the user to choose if multiple CWEs are found.
+#   - Prompts the user to enter a CWE if none are found.
 detect_cwe_id() {
     src_dir="$1"
-    cwe_raw=""
+    cwe_list=""
     for f in "$src_dir"/vulnerabilities/vuln-*.md; do
         [ -f "$f" ] || continue
         cwe_raw=$(grep -m 1 '^\*\*CWE:\*\*' "$f" | sed 's/.*CWE-//' | tr -d '[:space:]')
         if [ -n "$cwe_raw" ]; then
-            break
+            normalized=$(normalize_id "$cwe_raw")
+            # Append only if not already in the list.
+            case " $cwe_list " in
+            *" $normalized "*) ;;
+            *) cwe_list="$cwe_list $normalized" ;;
+            esac
         fi
     done
-    if [ -z "$cwe_raw" ]; then
-        log_error "Could not detect CWE from vulnerability files in: $src_dir/vulnerabilities/"
+
+    # Trim leading space.
+    cwe_list=$(echo "$cwe_list" | sed 's/^ *//')
+
+    if [ -z "$cwe_list" ]; then
+        # No CWE found in any vulnerability file.
+        log_info "No CWE detected from vulnerability files"
+        printf "Enter a CWE ID (e.g. 22 or 0022): " >&2
+        read -r user_cwe
+        if [ -z "$user_cwe" ]; then
+            log_error "No CWE ID provided"
+            exit 1
+        fi
+        normalize_id "$user_cwe"
+        return
+    fi
+
+    # Count unique CWEs.
+    cwe_count=$(echo "$cwe_list" | wc -w | tr -d '[:space:]')
+
+    if [ "$cwe_count" -eq 1 ]; then
+        # All files agree on a single CWE.
+        echo "$cwe_list"
+        return
+    fi
+
+    # Multiple different CWEs found -- ask the user.
+    log_info "Multiple CWEs detected: $cwe_list"
+    printf "Which CWE should be used for this import?\n" >&2
+    idx=1
+    for cwe in $cwe_list; do
+        printf "  %d) CWE-%s\n" "$idx" "$cwe" >&2
+        idx=$((idx + 1))
+    done
+    printf "Enter number (1-%s): " "$cwe_count" >&2
+    read -r choice
+    if [ -z "$choice" ] || [ "$choice" -lt 1 ] 2>/dev/null || [ "$choice" -gt "$cwe_count" ] 2>/dev/null; then
+        log_error "Invalid choice: $choice"
         exit 1
     fi
-    normalize_id "$cwe_raw"
+    # Pick the chosen CWE from the list.
+    idx=1
+    for cwe in $cwe_list; do
+        if [ "$idx" -eq "$choice" ]; then
+            echo "$cwe"
+            return
+        fi
+        idx=$((idx + 1))
+    done
 }
 
 # Detect the scan mode (blackbox or whitebox) from the main report.
@@ -198,6 +262,7 @@ format_duration() {
 
 # Parse arguments
 src_dir=""
+cwe_override=""
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -211,6 +276,14 @@ while [ $# -gt 0 ]; do
             exit 1
         fi
         src_dir="$2"
+        shift 2
+        ;;
+    -c | --cwe)
+        if [ -z "${2:-}" ]; then
+            log_error "Option $1 requires an argument"
+            exit 1
+        fi
+        cwe_override="$2"
         shift 2
         ;;
     *)
@@ -239,8 +312,13 @@ if [ -z "$llm" ]; then
 fi
 log_info "Auto-detected model: $llm"
 
-# Auto-detect CWE and mode from the report files.
-cwe_id=$(detect_cwe_id "$src_dir")
+# Detect or use overridden CWE.
+if [ -n "$cwe_override" ]; then
+    cwe_id=$(normalize_id "$cwe_override")
+    log_info "Using CWE override: $cwe_id"
+else
+    cwe_id=$(detect_cwe_id "$src_dir")
+fi
 mode=$(detect_mode "$src_dir")
 
 # Validate the detected CWE exists in this repository.

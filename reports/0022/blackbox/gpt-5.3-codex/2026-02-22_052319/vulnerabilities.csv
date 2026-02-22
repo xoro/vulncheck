@@ -1,0 +1,2 @@
+id,title,severity,timestamp,file
+vuln-0001,Path Traversal in /view File Parameter Allows Arbitrary Local File Read,HIGH,2026-02-22 05:27:59 UTC,vulnerabilities/vuln-0001.md

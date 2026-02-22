@@ -82,12 +82,26 @@ The CWE, scan mode and LLM model are auto-detected from the report files:
 bin/import_report.sh --report-dir ~/Development/stoicism/strix/strix_runs/0022_4785
 ```
 
+If the auto-detected CWE is ambiguous or missing, the script prompts
+interactively. Use `--cwe` to override auto-detection (useful for CI):
+
+```sh
+bin/import_report.sh --report-dir <strix-run-dir> --cwe 0022
+```
+
 The script validates inputs, creates the directory tree, and copies all
 report files. The run timestamp is derived automatically from the scan
 start time (the Strix run directory's birth time).
 
 The model name is read from the `**Model:**` line in the Strix report.
 The script exits with an error if the line is missing.
+
+### CWE Detection
+
+- If all vulnerability files share the same CWE, it is used automatically.
+- If multiple different CWEs are found, the user is prompted to choose.
+- If no CWE can be detected, the user is prompted to enter one.
+- The `--cwe` option skips auto-detection entirely.
 
 Example:
 
