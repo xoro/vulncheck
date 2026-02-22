@@ -1,0 +1,14 @@
+cwe: 0022
+mode: whitebox
+llm: gpt-5.3-codex
+vulnerabilities_found: 1
+scan_start: 2026-02-22 05:13:58 UTC
+scan_end: 2026-02-22 05:16:28 UTC
+duration_seconds: 150
+duration: 2m30s
+tokens_input: 496905
+tokens_cached: 0
+tokens_output: 1499
+cost: 0.0
+imported: 2026-02-22 05:20:40 UTC
+source: /Users/palltimo/Development/stoicism/strix/strix_runs/0022_41c6
