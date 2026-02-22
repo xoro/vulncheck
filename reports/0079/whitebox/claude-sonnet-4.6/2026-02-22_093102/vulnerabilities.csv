@@ -1,0 +1,2 @@
+id,title,severity,timestamp,file
+vuln-0001,Reflected Cross-Site Scripting (XSS) in Search Query Parameter,MEDIUM,2026-02-22 09:34:14 UTC,vulnerabilities/vuln-0001.md

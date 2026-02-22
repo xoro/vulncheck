@@ -1,0 +1,14 @@
+cwe: 0079
+mode: whitebox
+llm: claude-sonnet-4.6
+vulnerabilities_found: 1
+scan_start: 2026-02-22 09:31:02 UTC
+scan_end: 2026-02-22 09:38:33 UTC
+duration_seconds: 451
+duration: 7m31s
+tokens_input: 1143882
+tokens_cached: 1089987
+tokens_output: 5218
+cost: 0.0
+imported: 2026-02-22 09:55:40 UTC
+source: /Users/palltimo/Development/stoicism/strix/strix_runs/0079_736f
