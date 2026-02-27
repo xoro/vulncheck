@@ -114,3 +114,7 @@ Example:
 - **Whitebox**: The scanner has access to the source code directory
   (e.g. `strix --target ~/Development/stoicism/vulncheck/cwe/0022/`).
   The scanner can read and analyse the code before or during testing.
+
+## See Also
+
+- [SUMMARY.md](SUMMARY.md) — Management summary of all scan results
