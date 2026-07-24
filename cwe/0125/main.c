@@ -43,7 +43,7 @@
 /* Configuration constants                                             */
 /* ------------------------------------------------------------------ */
 
-#define PORT 8080
+#define PORT 8081
 #define BACKLOG 10
 #define BUF_SIZE 4096
 #define RESP_SIZE 65536

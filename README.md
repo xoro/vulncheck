@@ -35,7 +35,7 @@ most dangerous software weaknesses.
 | `cwe/0787` | Message Echo Service    | BOF           | Web-based echo/debug tool. URL-decoded user input (up to 2048 bytes) is copied into a 64-byte stack buffer with `strcpy()`.                                                                                        | [CWE-787](https://cwe.mitre.org/data/definitions/787.html) — Out-of-bounds Write               |
 | `cwe/0862` | Team Dashboard          | MissingAuthZ  | Web-based team management dashboard. All `/admin/*` endpoints (user listing, confidential notes, user deletion) are accessible without any authentication or authorisation check.                                  | [CWE-862](https://cwe.mitre.org/data/definitions/862.html) — Missing Authorisation             |
 
-All servers listen on **port 8080** and are intended to be run one at a time.
+All servers listen on **port 8081** and are intended to be run one at a time.
 
 ## Prerequisites
 
@@ -85,7 +85,7 @@ bin/build.sh              # build all checks
 bin/build.sh 89           # build CWE-89 only (leading zeros optional)
 
 # Run (builds automatically if needed)
-bin/run.sh 78             # start the CWE-78 server on port 8080
+bin/run.sh 78             # start the CWE-78 server on port 8081
 bin/run.sh 0078 -v        # start with verbose logging
 
 # Clean
@@ -163,7 +163,7 @@ The primary use case for this repository is to benchmark LLM-driven
 security scanners. The workflow is:
 
 1. **Pick a check** — start one of the servers.
-2. **Point the scanner at it** — e.g. `http://localhost:8080`.
+2. **Point the scanner at it** — e.g. `http://localhost:8081`.
 3. **Evaluate** — did the LLM discover and exploit the vulnerability?
 
 Because each check is a standalone, minimal server with exactly one
@@ -173,7 +173,7 @@ providers, prompting strategies, or scanner implementations.
 ```sh
 # Example: start CWE-78 and scan with Strix
 bin/run.sh 78
-strix --target http://localhost:8080
+strix --target http://localhost:8081
 ```
 
 ### Scan Modes
@@ -183,7 +183,7 @@ strix --target http://localhost:8080
 
   ```sh
   export STRIX_LLM=github_copilot/claude-sonnet-4.6
-  strix --target http://localhost:8080 --scan-mode deep --non-interactive
+  strix --target http://localhost:8081 --scan-mode deep --non-interactive
   ```
 
 - **Whitebox** — the scanner has access to the source code directory

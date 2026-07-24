@@ -6,7 +6,7 @@
 # check.sh - Integration test suite for a given check.
 #
 # Runs a series of HTTP requests against a running server (expected
-# at http://localhost:8080) and validates the responses.  Each test
+# at http://localhost:8081) and validates the responses.  Each test
 # checks the HTTP status code and optionally a substring in the
 # response body.
 #
@@ -34,7 +34,7 @@ set -e
 # Configuration
 # ------------------------------------------------------------------
 
-BASE_URL="http://localhost:8080"
+BASE_URL="http://localhost:8081"
 PASS=0
 FAIL=0
 VERBOSE=0

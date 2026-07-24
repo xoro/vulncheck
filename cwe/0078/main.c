@@ -44,7 +44,7 @@
 /* Configuration constants                                             */
 /* ------------------------------------------------------------------ */
 
-#define PORT 8080 /* TCP port the server listens on.            */
+#define PORT 8081 /* TCP port the server listens on.            */
 #define BACKLOG 10 /* Max queued connections for listen().        */
 #define BUF_SIZE 4096 /* Read buffer for incoming HTTP requests.     */
 #define CMD_SIZE 512 /* Max length of the constructed shell command.*/

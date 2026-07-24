@@ -47,7 +47,7 @@
 /* Configuration constants                                             */
 /* ------------------------------------------------------------------ */
 
-#define PORT 8080
+#define PORT 8081
 #define BACKLOG 10
 #define BUF_SIZE 4096
 #define RESP_SIZE 65536
@@ -358,7 +358,7 @@ int main(int argc, char* argv[])
 			if (f) {
 				fprintf(f,
 				    "# Sample Configuration\n"
-				    "server.port=8080\n"
+				    "server.port=8081\n"
 				    "server.workers=4\n"
 				    "log.level=info\n"
 				    "db.host=localhost\n"
